@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KING PONG — Summer Tournament 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brick-red: #c8402c;
+    --brick-shadow: #7a1d0f;
+    --girder-blue: #2a6cd6;
+    --girder-dark: #14305f;
+    --barrel-brown: #a04d1c;
+    --barrel-dark: #5a2a0a;
+    --fire-yellow: #f7c300;
+    --fire-orange: #ef7d00;
+    --pauline-pink: #ff6db4;
+    --coin-gold: #ffd93d;
+    --sky-black: #0a0a14;
+    --ladder-white: #f4f0e4;
+    --scan-line: rgba(0,0,0,0.18);
+    --font-arcade: 'Press Start 2P', monospace;
+    --font-screen: 'VT323', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--sky-black); color: var(--ladder-white); font-family: var(--font-screen);
+    font-size: 20px; min-height: 100vh; overflow-x: hidden; image-rendering: pixelated;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0, transparent 2px, var(--scan-line) 2px, var(--scan-line) 4px);
+    pointer-events: none; z-index: 9999; mix-blend-mode: multiply;
+  }
+  .barrel-bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; opacity: 0.12; }
+  .barrel-bg .barrel {
+    position: absolute; width: 40px; height: 40px;
+    background: var(--barrel-brown); border: 3px solid var(--barrel-dark); border-radius: 8px;
+    box-shadow: inset 0 -6px 0 var(--barrel-dark), inset 0 6px 0 #c56a2e;
+    animation: roll linear infinite;
+  }
+  @keyframes roll { 0%{transform:translateY(-50px) rotate(0)} 100%{transform:translateY(110vh) rotate(720deg)} }
+
+  header {
+    position: relative; z-index: 10; padding: 2rem 1rem 3rem; text-align: center;
+    background: linear-gradient(180deg, var(--sky-black) 0%, rgba(20,48,95,0.4) 100%);
+    border-bottom: 6px solid var(--girder-blue); box-shadow: 0 6px 0 var(--girder-dark);
+  }
+  .title {
+    font-family: var(--font-arcade); font-size: clamp(1.8rem, 6vw, 4rem); line-height: 1.3;
+    color: var(--fire-yellow);
+    text-shadow: 3px 0 var(--brick-red), -3px 0 var(--brick-red), 0 3px var(--brick-red), 0 -3px var(--brick-red), 6px 6px 0 var(--sky-black);
+    letter-spacing: 0.05em; margin-bottom: 0.5rem;
+  }
+  .subtitle { font-family: var(--font-arcade); font-size: clamp(0.6rem,1.4vw,0.85rem); color: var(--pauline-pink); letter-spacing: 0.15em; margin-bottom: 1rem; }
+  .dates { font-family: var(--font-arcade); font-size: clamp(0.5rem,1.1vw,0.7rem); color: var(--coin-gold); letter-spacing: 0.1em; }
+
+  .sync-indicator {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: var(--font-arcade); font-size: 0.5rem; color: var(--coin-gold);
+    margin-top: 0.8rem; letter-spacing: 0.1em;
+  }
+  .sync-dot { width: 10px; height: 10px; border-radius: 50%; background: #4cd964; box-shadow: 0 0 8px #4cd964; animation: pulse 2s infinite; }
+  .sync-dot.offline { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; animation: none; }
+  .sync-dot.config { background: #ffd93d; box-shadow: 0 0 8px #ffd93d; animation: none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0;
+    background: var(--girder-dark); border-bottom: 4px solid var(--fire-yellow);
+  }
+  nav button {
+    font-family: var(--font-arcade); font-size: 0.7rem; padding: 1rem 1.2rem;
+    background: transparent; color: var(--ladder-white); border: none;
+    border-right: 2px solid var(--sky-black); cursor: pointer; letter-spacing: 0.1em; transition: all 0.1s;
+  }
+  nav button:hover { background: var(--girder-blue); color: var(--fire-yellow); }
+  nav button.active { background: var(--fire-yellow); color: var(--sky-black); text-shadow: none; }
+
+  main { position: relative; z-index: 5; max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .view { display: none; animation: fadeIn 0.3s; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .panel {
+    background: #12121a; border: 4px solid var(--brick-red);
+    box-shadow: inset 0 0 0 2px var(--sky-black), inset 0 0 0 6px var(--brick-shadow), 8px 8px 0 rgba(0,0,0,0.5);
+    padding: 1.5rem; margin-bottom: 2rem; position: relative;
+  }
+  .panel::before {
+    content: ""; position: absolute; top: -4px; left: 24px; right: 24px; height: 4px;
+    background: repeating-linear-gradient(90deg, var(--brick-red) 0 12px, var(--brick-shadow) 12px 16px);
+  }
+
+  h2.section-title { font-family: var(--font-arcade); font-size: 1rem; color: var(--fire-yellow); margin-bottom: 1.5rem; letter-spacing: 0.1em; }
+  h2.section-title::before { content: "► "; color: var(--pauline-pink); }
+
+  form.register { display: grid; gap: 1rem; }
+  label { display: block; font-family: var(--font-arcade); font-size: 0.65rem; color: var(--coin-gold); margin-bottom: 0.5rem; letter-spacing: 0.1em; }
+  input[type="text"], input[type="email"], input[type="number"], input[type="password"], textarea {
+    width: 100%; font-family: var(--font-screen); font-size: 1.3rem; padding: 0.7rem 1rem;
+    background: var(--sky-black); color: var(--ladder-white); border: 3px solid var(--girder-blue); outline: none;
+  }
+  textarea { min-height: 180px; font-size: 1rem; }
+  input:focus, textarea:focus { border-color: var(--fire-yellow); }
+
+  .char-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px,1fr)); gap: 0.75rem; margin-top: 0.5rem; }
+  .char-card {
+    background: var(--sky-black); border: 3px solid var(--girder-dark); padding: 0.8rem 0.5rem;
+    text-align: center; cursor: pointer; transition: all 0.1s;
+  }
+  .char-card:hover { border-color: var(--pauline-pink); transform: translateY(-2px); }
+  .char-card.selected {
+    border-color: var(--fire-yellow); background: var(--girder-dark);
+    box-shadow: 0 0 0 3px var(--fire-yellow), 4px 4px 0 var(--brick-shadow);
+  }
+  .char-card.taken { opacity: 0.3; cursor: not-allowed; filter: grayscale(1); }
+  .char-svg { width: 60px; height: 60px; display: block; margin: 0 auto 0.3rem; }
+  .char-name { font-family: var(--font-arcade); font-size: 0.55rem; color: var(--ladder-white); letter-spacing: 0.05em; }
+
+  .btn {
+    font-family: var(--font-arcade); font-size: 0.75rem; padding: 0.9rem 1.5rem;
+    background: var(--fire-yellow); color: var(--sky-black); border: none; cursor: pointer; letter-spacing: 0.1em;
+    box-shadow: 4px 4px 0 var(--brick-shadow); transition: all 0.05s;
+  }
+  .btn:hover { background: var(--fire-orange); }
+  .btn:active { transform: translate(4px,4px); box-shadow: 0 0 0 var(--brick-shadow); }
+  .btn.btn-blue { background: var(--girder-blue); color: var(--ladder-white); }
+  .btn.btn-blue:hover { background: #3a8cf0; }
+  .btn.btn-red { background: var(--brick-red); color: var(--ladder-white); }
+  .btn.btn-red:hover { background: #e05540; }
+  .btn.btn-small { font-size: 0.55rem; padding: 0.5rem 0.8rem; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .players-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 1rem; margin-top: 1rem; }
+  .player-card { background: var(--sky-black); border: 3px solid var(--girder-blue); padding: 0.8rem; display: flex; align-items: center; gap: 0.8rem; }
+  .player-card .char-svg { width: 40px; height: 40px; margin: 0; }
+  .player-info { flex: 1; min-width: 0; }
+  .player-info .name { font-family: var(--font-arcade); font-size: 0.7rem; color: var(--fire-yellow); }
+  .player-info .mail { font-family: var(--font-screen); font-size: 0.9rem; color: #888; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-card .remove-x {
+    background: var(--brick-red); color: white; border: none; width: 24px; height: 24px;
+    font-family: var(--font-arcade); font-size: 0.5rem; cursor: pointer;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-screen); font-size: 1.15rem; }
+  th { font-family: var(--font-arcade); font-size: 0.6rem; padding: 0.8rem 0.5rem; background: var(--girder-dark); color: var(--fire-yellow); text-align: left; letter-spacing: 0.05em; border-bottom: 3px solid var(--fire-yellow); }
+  th.center, td.center { text-align: center; }
+  td { padding: 0.6rem 0.5rem; border-bottom: 2px solid #22222e; }
+  tr.rank-1 td { background: linear-gradient(90deg, rgba(247,195,0,0.2), transparent); }
+  tr.rank-1 td:first-child { color: var(--fire-yellow); font-weight: bold; }
+  tr.playoff-qualifier td:first-child::after { content: " ◄ TOP 4"; font-family: var(--font-arcade); font-size: 0.5rem; color: var(--pauline-pink); margin-left: 0.5rem; }
+  td .mini-char { width: 28px; height: 28px; vertical-align: middle; margin-right: 0.5rem; }
+
+  .round-block { margin-bottom: 2rem; }
+  .round-header { font-family: var(--font-arcade); font-size: 0.75rem; color: var(--fire-yellow); padding: 0.6rem 1rem; background: var(--girder-dark); border-left: 6px solid var(--pauline-pink); margin-bottom: 0.8rem; letter-spacing: 0.1em; }
+  .match-card { background: var(--sky-black); border: 2px solid var(--girder-blue); padding: 0.8rem; margin-bottom: 0.6rem; display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 0.8rem; }
+  .match-card.played { border-color: var(--fire-yellow); background: #1a1a2a; }
+  .match-side { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+  .match-side.right { justify-content: flex-end; }
+  .match-side .char-svg { width: 32px; height: 32px; margin: 0; flex-shrink: 0; }
+  .match-side .name { font-family: var(--font-arcade); font-size: 0.65rem; color: var(--ladder-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .match-side .score { font-family: var(--font-arcade); font-size: 1rem; color: var(--fire-yellow); min-width: 30px; text-align: center; }
+  .match-side .score.winner { color: var(--coin-gold); text-shadow: 0 0 8px var(--coin-gold); }
+  .match-side .score.loser { color: #555; }
+  .vs { font-family: var(--font-arcade); font-size: 0.7rem; color: var(--pauline-pink); }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--sky-black); border: 5px solid var(--fire-yellow); box-shadow: 0 0 0 3px var(--sky-black), 0 0 0 6px var(--brick-red), 12px 12px 0 rgba(0,0,0,0.6); padding: 2rem; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { font-family: var(--font-arcade); font-size: 0.9rem; color: var(--fire-yellow); margin-bottom: 1.5rem; text-align: center; letter-spacing: 0.05em; }
+  .score-entry { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+  .score-entry .player-label { text-align: center; }
+  .score-entry .player-label .char-svg { width: 50px; height: 50px; margin: 0 auto 0.5rem; }
+  .score-entry .player-label .name { font-family: var(--font-arcade); font-size: 0.6rem; color: var(--ladder-white); margin-bottom: 0.5rem; }
+  .score-entry input { font-family: var(--font-arcade); font-size: 1.5rem; text-align: center; padding: 0.5rem; }
+  .modal-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  .bracket { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; align-items: center; }
+  .bracket-round { display: flex; flex-direction: column; gap: 2rem; }
+  .bracket-round h3 { font-family: var(--font-arcade); font-size: 0.65rem; color: var(--pauline-pink); text-align: center; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; font-family: var(--font-arcade); font-size: 0.7rem; color: #666; letter-spacing: 0.1em; line-height: 2; }
+
+  .countdown-banner { background: linear-gradient(90deg, var(--brick-red), var(--fire-orange), var(--brick-red)); color: var(--sky-black); font-family: var(--font-arcade); font-size: 0.7rem; text-align: center; padding: 0.8rem; letter-spacing: 0.1em; border-top: 3px solid var(--fire-yellow); border-bottom: 3px solid var(--fire-yellow); }
+
+  .throne { text-align: center; padding: 2rem 1rem; background: radial-gradient(ellipse at top, rgba(247,195,0,0.2), transparent 70%); }
+  .throne .crown-svg { width: 80px; height: 80px; margin-bottom: 1rem; }
+  .throne .king-label { font-family: var(--font-arcade); font-size: 1rem; color: var(--fire-yellow); letter-spacing: 0.2em; margin-bottom: 0.5rem; text-shadow: 3px 3px 0 var(--brick-shadow); }
+  .throne .king-name { font-family: var(--font-arcade); font-size: 1.8rem; color: var(--coin-gold); letter-spacing: 0.1em; text-shadow: 4px 4px 0 var(--brick-red); }
+
+  .final-countdown { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; max-width: 500px; margin: 0 auto; }
+  .countdown-box { background: var(--sky-black); border: 3px solid var(--fire-yellow); padding: 1rem 0.5rem; text-align: center; }
+  .countdown-box .num { font-family: var(--font-arcade); font-size: 1.8rem; color: var(--fire-yellow); display: block; }
+  .countdown-box .lbl { font-family: var(--font-arcade); font-size: 0.5rem; color: var(--pauline-pink); letter-spacing: 0.1em; margin-top: 0.5rem; display: block; }
+
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(200%); background: var(--fire-yellow); color: var(--sky-black); font-family: var(--font-arcade); font-size: 0.7rem; padding: 1rem 2rem; box-shadow: 6px 6px 0 var(--brick-shadow); z-index: 10000; transition: transform 0.3s ease-out; letter-spacing: 0.1em; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; padding: 2rem 1rem; font-family: var(--font-arcade); font-size: 0.5rem; color: #555; letter-spacing: 0.15em; border-top: 3px solid var(--girder-dark); }
+
+  .flex-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .mt-2 { margin-top: 1rem; } .mt-4 { margin-top: 2rem; } .text-center { text-align: center; }
+
+  .danger-zone { border: 3px dashed var(--brick-red); padding: 1rem; margin-top: 2rem; text-align: center; }
+  .danger-zone p { font-family: var(--font-arcade); font-size: 0.6rem; color: var(--brick-red); margin-bottom: 1rem; letter-spacing: 0.1em; }
+
+  .admin-bar { background: var(--girder-dark); color: var(--fire-yellow); padding: 0.5rem 1rem; text-align: center; font-family: var(--font-arcade); font-size: 0.55rem; letter-spacing: 0.1em; border-bottom: 2px solid var(--fire-yellow); }
+  .admin-bar a { color: var(--pauline-pink); cursor: pointer; text-decoration: underline; }
+  .admin-bar.admin-mode { background: var(--brick-red); color: white; }
+
+  .setup-banner { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+  .setup-banner .panel { max-width: 720px; width: 100%; }
+  .setup-banner code { background: #000; color: var(--coin-gold); padding: 0.2rem 0.4rem; font-size: 0.95rem; }
+
+  @media (max-width: 600px) {
+    .match-card { grid-template-columns: 1fr; gap: 0.4rem; }
+    .match-side.right { justify-content: flex-start; }
+    .bracket { grid-template-columns: 1fr; gap: 1rem; }
+    nav button { font-size: 0.55rem; padding: 0.8rem; }
+    .final-countdown { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="barrel-bg" id="barrelBg"></div>
+
+<div class="admin-bar" id="adminBar">VIEWER MODE — <a id="adminToggleLink">Login as scorekeeper</a></div>
+
+<header>
+  <div class="title">KING PONG</div>
+  <div class="subtitle">★ SUMMER TOURNAMENT 2026 ★</div>
+  <div class="dates">01 MAY ▸▸▸ 06 SEPTEMBER</div>
+  <div class="sync-indicator" id="syncIndicator">
+    <span class="sync-dot"></span> <span id="syncLabel">CONNECTING…</span>
+  </div>
+</header>
+
+<div class="countdown-banner" id="countdownBanner">LOADING...</div>
+
+<nav>
+  <button data-view="home" class="active">🏠 HOME</button>
+  <button data-view="register">➕ JOIN</button>
+  <button data-view="players">👥 PLAYERS</button>
+  <button data-view="schedule">📅 SCHEDULE</button>
+  <button data-view="standings">🏆 STANDINGS</button>
+  <button data-view="playoffs">👑 PLAYOFFS</button>
+</nav>
+
+<main>
+  <section class="view active" id="view-home">
+    <div class="throne" id="throne">
+      <svg class="crown-svg" viewBox="0 0 64 64">
+        <rect x="8" y="28" width="48" height="20" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+        <polygon points="8,28 16,14 24,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+        <polygon points="24,28 32,10 40,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+        <polygon points="40,28 48,14 56,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+        <circle cx="16" cy="14" r="3" fill="#ef7d00"/>
+        <circle cx="32" cy="10" r="3" fill="#c8402c"/>
+        <circle cx="48" cy="14" r="3" fill="#ef7d00"/>
+      </svg>
+      <div class="king-label">CURRENT KING PONG</div>
+      <div class="king-name" id="currentKing">— TBA —</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">TOURNAMENT INTEL</h2>
+      <p style="font-size:1.2rem; line-height:1.8;">
+        The summer-long battle for the <strong style="color:var(--fire-yellow)">King Pong</strong> throne.
+        Every player faces every other player in the round-robin. The top 4 climb the ladder
+        into the <strong style="color:var(--pauline-pink)">playoffs</strong>. One will be crowned at the
+        <strong style="color:var(--coin-gold)">Grand Finale</strong> on the first weekend of September.
+      </p>
+      <div class="mt-4">
+        <div style="font-family: var(--font-arcade); font-size: 0.7rem; color: var(--pauline-pink); margin-bottom: 1rem; letter-spacing: 0.1em;">⏱ FINALE COUNTDOWN</div>
+        <div class="final-countdown" id="finalCountdown"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">HOW IT WORKS</h2>
+      <ul style="list-style:none; font-size:1.15rem; line-height:2;">
+        <li>▸ Click <strong style="color:var(--fire-yellow)">JOIN</strong> to register — everybody picks a name, e-mail, and character.</li>
+        <li>▸ The scorekeeper generates the schedule once everyone is in.</li>
+        <li>▸ Scores enter live — everyone on the same URL sees updates instantly.</li>
+        <li>▸ Win = <strong style="color:var(--coin-gold)">3 points</strong>, Loss = 0. Tiebreakers: diff, then head-to-head.</li>
+        <li>▸ Top 4 advance. Winner of the final = <strong style="color:var(--fire-yellow)">KING PONG</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-register">
+    <div class="panel">
+      <h2 class="section-title">ENTER THE ARENA</h2>
+      <form class="register" id="registerForm">
+        <div><label for="reg-name">PLAYER NAME</label><input type="text" id="reg-name" maxlength="20" required placeholder="e.g. Mario"></div>
+        <div><label for="reg-email">E-MAIL</label><input type="email" id="reg-email" required placeholder="jij@voorbeeld.com"></div>
+        <div><label>PICK YOUR CHARACTER</label><div class="char-grid" id="charGrid"></div></div>
+        <div><button type="submit" class="btn">► REGISTER</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="view" id="view-players">
+    <div class="panel">
+      <h2 class="section-title">REGISTERED CHALLENGERS</h2>
+      <div id="playersCount" style="font-family:var(--font-arcade); font-size:0.7rem; color:var(--coin-gold); margin-bottom:1rem;">0 PLAYERS</div>
+      <div class="players-list" id="playersList"></div>
+      <div class="mt-4 flex-row" id="adminControls" style="display:none;">
+        <button class="btn btn-blue" id="generateScheduleBtn">⚙ GENERATE SCHEDULE</button>
+        <span style="font-family:var(--font-screen); font-size:1.1rem; color:#888;">(min. 3 spelers)</span>
+      </div>
+      <div class="danger-zone" id="dangerZone" style="display:none;">
+        <p>⚠ DANGER ZONE (SCOREKEEPER ONLY) ⚠</p>
+        <button class="btn btn-red btn-small" id="resetAllBtn">RESET EVERYTHING</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-schedule">
+    <div class="panel"><h2 class="section-title">ROUND ROBIN SCHEDULE</h2><div id="scheduleContainer"><div class="empty-state">NO SCHEDULE YET</div></div></div>
+  </section>
+
+  <section class="view" id="view-standings">
+    <div class="panel"><h2 class="section-title">LEADERBOARD</h2><div id="standingsContainer"><div class="empty-state">PLAY SOME MATCHES TO SEE THE LADDER</div></div></div>
+  </section>
+
+  <section class="view" id="view-playoffs">
+    <div class="panel"><h2 class="section-title">👑 PLAYOFF BRACKET — TOP 4</h2><div id="playoffsContainer"><div class="empty-state">PLAYOFFS OPEN ONCE THE ROUND ROBIN IS COMPLETE</div></div></div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="scoreModal">
+  <div class="modal">
+    <h3 id="scoreModalTitle">ENTER THE SCORE</h3>
+    <div class="score-entry">
+      <div class="player-label"><div id="modalCharA"></div><div class="name" id="modalNameA"></div><input type="number" min="0" max="99" id="modalScoreA" value="0"></div>
+      <div style="font-family:var(--font-arcade); color:var(--pauline-pink); font-size:1rem;">VS</div>
+      <div class="player-label"><div id="modalCharB"></div><div class="name" id="modalNameB"></div><input type="number" min="0" max="99" id="modalScoreB" value="0"></div>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn" id="saveScoreBtn">✓ SAVE</button>
+      <button class="btn btn-red btn-small" id="clearScoreBtn">CLEAR RESULT</button>
+      <button class="btn btn-blue btn-small" id="cancelScoreBtn">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adminModal">
+  <div class="modal">
+    <h3>SCOREKEEPER LOGIN</h3>
+    <p style="font-family:var(--font-screen); font-size:1.1rem; color:#aaa; margin-bottom:1rem;">Enter the scorekeeper password to unlock score entry, schedule generation, and reset controls.</p>
+    <input type="password" id="adminPassword" placeholder="password">
+    <div class="modal-buttons mt-4">
+      <button class="btn" id="adminLoginBtn">✓ LOGIN</button>
+      <button class="btn btn-blue btn-small" id="adminCancelBtn">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>★ KING PONG 2026 ★ PRESS START TO CONTINUE ★ IT'S ON LIKE DONKEY KONG ★</footer>
+
+<div class="setup-banner" id="setupBanner" style="display:none;">
+  <div class="panel" style="max-width:720px;">
+    <h2 class="section-title">⚙ FIREBASE SETUP REQUIRED</h2>
+    <p style="font-size:1.1rem; line-height:1.7; margin-bottom:1rem;">
+      Deze app draait op Firebase zodat alle spelers dezelfde live stand zien. Eenmalige setup (~10 min):
+    </p>
+    <ol style="font-size:1.05rem; line-height:1.9; padding-left:1.5rem; margin-bottom:1rem;">
+      <li>Ga naar <a href="https://console.firebase.google.com" target="_blank" style="color:var(--pauline-pink);">console.firebase.google.com</a> → <strong>Add project</strong> (noem het bv. <code>king-pong</code>).</li>
+      <li>Disable Google Analytics (niet nodig) → Create project.</li>
+      <li>In het project, klik het <strong>&lt;/&gt;</strong> web-icoon → geef het een nickname → <strong>Register app</strong>.</li>
+      <li>Kopieer het <code>firebaseConfig</code> object dat verschijnt.</li>
+      <li>Linkermenu → <strong>Build → Realtime Database</strong> → <strong>Create database</strong> → locatie (bv. <code>europe-west1</code>) → start in <strong>test mode</strong>.</li>
+      <li>Plak je config hieronder en klik <strong>SAVE</strong>.</li>
+    </ol>
+    <p style="font-size:1rem; color:var(--coin-gold); margin-bottom:0.5rem;">⚠ Voor productie: scherp later de Realtime Database security rules aan (zie README).</p>
+    <label for="configInput">PLAK JE firebaseConfig HIER</label>
+    <textarea id="configInput" placeholder='const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "...",
+  databaseURL: "...",
+  projectId: "...",
+  ...
+};'></textarea>
+    <div class="mt-4 flex-row">
+      <button class="btn" id="saveConfigBtn">✓ SAVE CONFIG</button>
+      <button class="btn btn-blue btn-small" id="configHelpBtn">? WHERE DO I FIND THIS</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js';
+import { getDatabase, ref, onValue, set, update, remove, get } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js';
+
+const LS_CONFIG_KEY = 'kingpong_fb_config_v1';
+const LS_ADMIN_KEY = 'kingpong_admin_v1';
+const TOURNEY_PATH = 'tournament';
+
+// ---- Config: try inline (window.__KINGPONG_CONFIG), else localStorage ----
+let firebaseConfig = null;
+if (typeof window.__KINGPONG_CONFIG === 'object' && window.__KINGPONG_CONFIG?.databaseURL) {
+  firebaseConfig = window.__KINGPONG_CONFIG;
+} else {
+  try { const raw = localStorage.getItem(LS_CONFIG_KEY); if (raw) firebaseConfig = JSON.parse(raw); } catch {}
+}
+
+// ---- State ----
+let db = null, app = null, tournamentRef = null;
+let state = { players: {}, schedule: null, playoffs: null, meta: {} };
+let selectedChar = null;
+let isAdmin = localStorage.getItem(LS_ADMIN_KEY) === '1';
+let adminPasswordHash = null;
+
+// ---- Helpers ----
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+function setSyncStatus(status, label) {
+  const dot = document.querySelector('.sync-dot');
+  dot.classList.remove('offline', 'config');
+  if (status === 'offline') dot.classList.add('offline');
+  if (status === 'config') dot.classList.add('config');
+  document.getElementById('syncLabel').textContent = label;
+}
+async function sha256(text) {
+  const buf = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function byId(id) { return state.players[id]; }
+
+// ---- Setup banner ----
+if (!firebaseConfig) {
+  document.getElementById('setupBanner').style.display = 'flex';
+  setSyncStatus('config', 'NEEDS SETUP');
+}
+
+document.getElementById('saveConfigBtn').addEventListener('click', () => {
+  const text = document.getElementById('configInput').value.trim();
+  if (!text) return showToast('PASTE YOUR CONFIG FIRST');
+  let objText = text;
+  const m = text.match(/=\s*(\{[\s\S]*\})/);
+  if (m) objText = m[1];
+  objText = objText.replace(/;\s*$/, '');
+  try {
+    const cfg = (new Function('return (' + objText + ')'))();
+    if (!cfg.databaseURL) throw new Error('databaseURL ontbreekt — zorg dat je Realtime Database hebt aangemaakt');
+    if (!cfg.apiKey) throw new Error('apiKey ontbreekt');
+    localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(cfg));
+    showToast('▶ CONFIG SAVED — RELOADING');
+    setTimeout(() => location.reload(), 900);
+  } catch (e) {
+    showToast('CONFIG ERROR: ' + e.message);
+  }
+});
+
+document.getElementById('configHelpBtn').addEventListener('click', () => {
+  alert('Firebase Console → je project → Project settings (gear icoon) → "Your apps" → daar staat je firebaseConfig object.');
+});
+
+// ---- Characters ----
+const CHARACTERS = [
+  { id: 'ape', name: 'APE', color: '#a04d1c' },
+  { id: 'plumber', name: 'PLUMBER', color: '#c8402c' },
+  { id: 'lady', name: 'LADY', color: '#ff6db4' },
+  { id: 'barrel', name: 'BARREL', color: '#5a2a0a' },
+  { id: 'flame', name: 'FLAME', color: '#ef7d00' },
+  { id: 'spring', name: 'SPRING', color: '#2a6cd6' },
+  { id: 'hammer', name: 'HAMMER', color: '#f7c300' },
+  { id: 'rivet', name: 'RIVET', color: '#888888' },
+  { id: 'jumper', name: 'JUMPER', color: '#4cd964' },
+  { id: 'girder', name: 'GIRDER', color: '#14305f' },
+  { id: 'coin', name: 'COIN', color: '#ffd93d' },
+  { id: 'ladder', name: 'LADDER', color: '#f4f0e4' }
+];
+
+function charSVG(id, size = 64) {
+  const c = CHARACTERS.find(x => x.id === id);
+  if (!c) return '';
+  const col = c.color, dark = '#2a1000', eye = '#111', white = '#fff';
+  const templates = {
+    ape: `<rect x="16" y="8" width="32" height="8" fill="${col}"/><rect x="8" y="16" width="48" height="24" fill="${col}"/><rect x="16" y="20" width="6" height="6" fill="${white}"/><rect x="42" y="20" width="6" height="6" fill="${white}"/><rect x="18" y="22" width="3" height="3" fill="${eye}"/><rect x="44" y="22" width="3" height="3" fill="${eye}"/><rect x="24" y="30" width="16" height="4" fill="${dark}"/><rect x="20" y="40" width="24" height="8" fill="${col}"/><rect x="12" y="48" width="12" height="8" fill="${col}"/><rect x="40" y="48" width="12" height="8" fill="${col}"/>`,
+    plumber: `<rect x="20" y="8" width="24" height="6" fill="${col}"/><rect x="16" y="14" width="32" height="6" fill="${col}"/><rect x="18" y="20" width="28" height="10" fill="#f4c68a"/><rect x="24" y="22" width="4" height="4" fill="${eye}"/><rect x="36" y="22" width="4" height="4" fill="${eye}"/><rect x="22" y="28" width="20" height="3" fill="${dark}"/><rect x="16" y="30" width="32" height="16" fill="#2a6cd6"/><rect x="28" y="32" width="8" height="10" fill="${col}"/><rect x="20" y="46" width="10" height="10" fill="${dark}"/><rect x="34" y="46" width="10" height="10" fill="${dark}"/>`,
+    lady: `<rect x="20" y="6" width="24" height="10" fill="#e5a50a"/><rect x="18" y="16" width="28" height="8" fill="#f4c68a"/><rect x="24" y="18" width="3" height="3" fill="${eye}"/><rect x="37" y="18" width="3" height="3" fill="${eye}"/><rect x="28" y="22" width="8" height="2" fill="#c8402c"/><rect x="14" y="24" width="36" height="20" fill="${col}"/><rect x="18" y="44" width="28" height="12" fill="${col}"/><rect x="22" y="50" width="6" height="6" fill="#f4c68a"/><rect x="36" y="50" width="6" height="6" fill="#f4c68a"/>`,
+    barrel: `<rect x="8" y="16" width="48" height="32" fill="${col}"/><rect x="8" y="16" width="48" height="4" fill="${dark}"/><rect x="8" y="28" width="48" height="4" fill="${dark}"/><rect x="8" y="44" width="48" height="4" fill="${dark}"/><rect x="14" y="22" width="4" height="4" fill="#c56a2e"/><rect x="22" y="34" width="4" height="4" fill="#c56a2e"/><rect x="40" y="22" width="4" height="4" fill="#c56a2e"/><rect x="46" y="36" width="4" height="4" fill="#c56a2e"/>`,
+    flame: `<rect x="28" y="6" width="8" height="8" fill="#f7c300"/><rect x="22" y="14" width="20" height="6" fill="#f7c300"/><rect x="16" y="20" width="32" height="10" fill="${col}"/><rect x="12" y="30" width="40" height="14" fill="${col}"/><rect x="20" y="24" width="6" height="6" fill="${white}"/><rect x="38" y="24" width="6" height="6" fill="${white}"/><rect x="22" y="26" width="3" height="3" fill="${eye}"/><rect x="40" y="26" width="3" height="3" fill="${eye}"/><rect x="24" y="36" width="16" height="4" fill="${eye}"/><rect x="14" y="44" width="36" height="10" fill="#c8402c"/>`,
+    spring: `<rect x="16" y="10" width="32" height="6" fill="${col}"/><rect x="16" y="20" width="32" height="6" fill="${col}"/><rect x="16" y="30" width="32" height="6" fill="${col}"/><rect x="16" y="40" width="32" height="6" fill="${col}"/><rect x="16" y="50" width="32" height="6" fill="${col}"/><rect x="22" y="14" width="4" height="4" fill="${white}"/><rect x="38" y="14" width="4" height="4" fill="${white}"/>`,
+    hammer: `<rect x="8" y="12" width="32" height="14" fill="${col}"/><rect x="8" y="12" width="32" height="4" fill="${dark}"/><rect x="40" y="18" width="16" height="4" fill="#a04d1c"/><rect x="42" y="22" width="14" height="4" fill="#a04d1c"/><rect x="44" y="26" width="12" height="20" fill="#a04d1c"/><rect x="48" y="46" width="6" height="10" fill="#5a2a0a"/>`,
+    rivet: `<rect x="16" y="16" width="32" height="32" fill="${col}"/><rect x="20" y="12" width="24" height="4" fill="#aaa"/><rect x="20" y="48" width="24" height="4" fill="#555"/><rect x="24" y="22" width="6" height="6" fill="#444"/><rect x="34" y="22" width="6" height="6" fill="#444"/><rect x="24" y="34" width="16" height="4" fill="#444"/>`,
+    jumper: `<rect x="22" y="8" width="20" height="10" fill="#f4c68a"/><rect x="26" y="12" width="3" height="3" fill="${eye}"/><rect x="35" y="12" width="3" height="3" fill="${eye}"/><rect x="20" y="18" width="24" height="4" fill="${col}"/><rect x="16" y="22" width="32" height="20" fill="${col}"/><rect x="12" y="28" width="8" height="6" fill="#f4c68a"/><rect x="44" y="28" width="8" height="6" fill="#f4c68a"/><rect x="18" y="42" width="12" height="14" fill="#14305f"/><rect x="34" y="42" width="12" height="14" fill="#14305f"/>`,
+    girder: `<rect x="4" y="26" width="56" height="12" fill="${col}"/><rect x="4" y="26" width="56" height="3" fill="#3a8cf0"/><rect x="4" y="35" width="56" height="3" fill="#081530"/><rect x="12" y="30" width="4" height="4" fill="#f7c300"/><rect x="28" y="30" width="4" height="4" fill="#f7c300"/><rect x="44" y="30" width="4" height="4" fill="#f7c300"/>`,
+    coin: `<circle cx="32" cy="32" r="22" fill="${col}" stroke="#a07a00" stroke-width="3"/><rect x="28" y="18" width="8" height="28" fill="#a07a00"/><rect x="22" y="24" width="20" height="4" fill="#a07a00"/><rect x="22" y="36" width="20" height="4" fill="#a07a00"/>`,
+    ladder: `<rect x="16" y="4" width="6" height="56" fill="${col}"/><rect x="42" y="4" width="6" height="56" fill="${col}"/><rect x="16" y="12" width="32" height="4" fill="${col}"/><rect x="16" y="24" width="32" height="4" fill="${col}"/><rect x="16" y="36" width="32" height="4" fill="${col}"/><rect x="16" y="48" width="32" height="4" fill="${col}"/>`
+  };
+  return `<svg class="char-svg" viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="0" y="0" width="64" height="64" fill="#0a0a14"/>${templates[id] || ''}</svg>`;
+}
+
+// ---- Barrels ----
+function spawnBarrels() {
+  const bg = document.getElementById('barrelBg');
+  for (let i = 0; i < 10; i++) {
+    const b = document.createElement('div');
+    b.className = 'barrel';
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.animationDuration = (6 + Math.random() * 10) + 's';
+    b.style.animationDelay = -Math.random() * 10 + 's';
+    bg.appendChild(b);
+  }
+}
+spawnBarrels();
+
+// ---- Navigation ----
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+  });
+});
+
+// ---- Firebase init ----
+async function initFirebase() {
+  if (!firebaseConfig) return;
+  try {
+    app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    tournamentRef = ref(db, TOURNEY_PATH);
+    const snap = await get(tournamentRef);
+    if (!snap.exists()) {
+      await set(tournamentRef, { players: {}, schedule: null, playoffs: null, meta: { createdAt: Date.now() } });
+    }
+    onValue(tournamentRef, (snapshot) => {
+      const val = snapshot.val() || {};
+      state.players = val.players || {};
+      state.schedule = val.schedule || null;
+      state.playoffs = val.playoffs || null;
+      state.meta = val.meta || {};
+      adminPasswordHash = state.meta.adminPasswordHash || null;
+      setSyncStatus('online', 'LIVE SYNC ACTIVE');
+      render();
+    }, (err) => {
+      console.error('Firebase onValue error', err);
+      setSyncStatus('offline', 'SYNC ERROR — CHECK DB RULES');
+    });
+  } catch (e) {
+    console.error('Firebase init failed', e);
+    setSyncStatus('offline', 'CONFIG INVALID');
+    showToast('FIREBASE CONFIG FAILED: ' + e.message);
+  }
+}
+if (firebaseConfig) initFirebase();
+
+// ---- Admin ----
+const adminBar = document.getElementById('adminBar');
+function updateAdminUI() {
+  if (isAdmin) {
+    adminBar.classList.add('admin-mode');
+    adminBar.innerHTML = 'SCOREKEEPER MODE ACTIVE — <a id="adminToggleLink" style="color:var(--coin-gold);">Logout</a>';
+  } else {
+    adminBar.classList.remove('admin-mode');
+    adminBar.innerHTML = 'VIEWER MODE — <a id="adminToggleLink">Login as scorekeeper</a>';
+  }
+  document.getElementById('adminToggleLink').addEventListener('click', onAdminToggle);
+  const ctrl = document.getElementById('adminControls');
+  const dang = document.getElementById('dangerZone');
+  if (ctrl) ctrl.style.display = isAdmin ? 'flex' : 'none';
+  if (dang) dang.style.display = isAdmin ? 'block' : 'none';
+}
+
+async function onAdminToggle() {
+  if (isAdmin) {
+    isAdmin = false;
+    localStorage.removeItem(LS_ADMIN_KEY);
+    showToast('▶ LOGGED OUT');
+    updateAdminUI(); render(); return;
+  }
+  if (!db) return showToast('NO CONNECTION YET');
+  if (!adminPasswordHash) {
+    const p1 = prompt('No scorekeeper password set yet. Create one now:');
+    if (!p1) return;
+    const p2 = prompt('Confirm password:');
+    if (p1 !== p2) return showToast('PASSWORDS DO NOT MATCH');
+    const hash = await sha256(p1);
+    await update(ref(db, 'tournament/meta'), { adminPasswordHash: hash });
+    adminPasswordHash = hash;
+    isAdmin = true;
+    localStorage.setItem(LS_ADMIN_KEY, '1');
+    showToast('▶ SCOREKEEPER PASSWORD SET');
+    updateAdminUI(); render(); return;
+  }
+  document.getElementById('adminModal').classList.add('active');
+  document.getElementById('adminPassword').value = '';
+  document.getElementById('adminPassword').focus();
+}
+
+document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+  const pwd = document.getElementById('adminPassword').value;
+  if (!pwd) return;
+  const hash = await sha256(pwd);
+  if (hash === adminPasswordHash) {
+    isAdmin = true;
+    localStorage.setItem(LS_ADMIN_KEY, '1');
+    document.getElementById('adminModal').classList.remove('active');
+    showToast('▶ WELCOME SCOREKEEPER');
+    updateAdminUI(); render();
+  } else {
+    showToast('WRONG PASSWORD');
+  }
+});
+document.getElementById('adminCancelBtn').addEventListener('click', () => document.getElementById('adminModal').classList.remove('active'));
+document.getElementById('adminPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('adminLoginBtn').click(); });
+updateAdminUI();
+
+// ---- Char grid ----
+function renderCharGrid() {
+  const grid = document.getElementById('charGrid');
+  const takenIds = new Set(Object.values(state.players).map(p => p.characterId));
+  grid.innerHTML = CHARACTERS.map(c => {
+    const taken = takenIds.has(c.id);
+    const selected = selectedChar === c.id;
+    return `<div class="char-card ${taken?'taken':''} ${selected?'selected':''}" data-char="${c.id}">${charSVG(c.id)}<div class="char-name">${c.name}</div></div>`;
+  }).join('');
+  grid.querySelectorAll('.char-card:not(.taken)').forEach(card => {
+    card.addEventListener('click', () => { selectedChar = card.dataset.char; renderCharGrid(); });
+  });
+}
+
+// ---- Registration ----
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!db) return showToast('NO CONNECTION YET');
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!name) return showToast('NAME REQUIRED');
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showToast('VALID EMAIL REQUIRED');
+  if (!selectedChar) return showToast('PICK A CHARACTER');
+  const playerValues = Object.values(state.players);
+  if (playerValues.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('NAME ALREADY TAKEN');
+  if (playerValues.some(p => p.characterId === selectedChar)) return showToast('CHARACTER ALREADY TAKEN');
+  if (state.schedule) return showToast('SCHEDULE LOCKED — SCOREKEEPER MUST RESET TO ADD PLAYERS');
+  const id = uid();
+  await set(ref(db, `tournament/players/${id}`), { id, name, email, characterId: selectedChar, joinedAt: Date.now() });
+  selectedChar = null;
+  e.target.reset();
+  showToast('▶ ' + name.toUpperCase() + ' JOINED THE ARENA');
+  document.querySelector('nav button[data-view="players"]').click();
+});
+
+// ---- Players ----
+function renderPlayers() {
+  const list = document.getElementById('playersList');
+  const players = Object.values(state.players).sort((a,b) => (a.joinedAt||0) - (b.joinedAt||0));
+  document.getElementById('playersCount').textContent = `${players.length} PLAYER${players.length===1?'':'S'} REGISTERED`;
+  if (players.length === 0) {
+    list.innerHTML = '<div class="empty-state">NO PLAYERS YET<br>CLICK JOIN TO REGISTER</div>';
+    return;
+  }
+  list.innerHTML = players.map(p => `
+    <div class="player-card">
+      ${charSVG(p.characterId)}
+      <div class="player-info">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="mail">${escapeHtml(p.email)}</div>
+      </div>
+      ${(isAdmin && !state.schedule) ? `<button class="remove-x" data-remove="${p.id}" title="Remove">✕</button>` : ''}
+    </div>`).join('');
+  list.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Remove this player?')) return;
+      await remove(ref(db, `tournament/players/${btn.dataset.remove}`));
+    });
+  });
+}
+
+// ---- Round Robin ----
+function generateRoundRobin(players) {
+  const n = players.length;
+  if (n < 2) return [];
+  const list = [...players];
+  if (list.length % 2 === 1) list.push(null);
+  const total = list.length;
+  const half = total / 2;
+  const rounds = [];
+  const rot = list.slice(1);
+  for (let r = 0; r < total - 1; r++) {
+    const matches = [];
+    const row = [list[0], ...rot];
+    for (let i = 0; i < half; i++) {
+      const a = row[i], b = row[total - 1 - i];
+      if (a && b) matches.push({ id: uid(), a: a.id, b: b.id, scoreA: null, scoreB: null, played: false });
+    }
+    rounds.push(matches);
+    rot.unshift(rot.pop());
+  }
+  return rounds;
+}
+
+document.getElementById('generateScheduleBtn').addEventListener('click', async () => {
+  if (!isAdmin) return;
+  const players = Object.values(state.players).sort((a,b) => (a.joinedAt||0) - (b.joinedAt||0));
+  if (players.length < 3) return showToast('MINIMUM 3 PLAYERS');
+  if (state.schedule && !confirm('Schedule already exists. Regenerate and lose all results?')) return;
+  const rounds = generateRoundRobin(players);
+  await update(tournamentRef, { schedule: { rounds, createdAt: Date.now() }, playoffs: null });
+  showToast('▶ SCHEDULE GENERATED');
+  document.querySelector('nav button[data-view="schedule"]').click();
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', async () => {
+  if (!isAdmin) return;
+  if (!confirm('WIPE EVERYTHING? Players, schedule, results, playoffs — all gone for everyone.')) return;
+  if (!confirm('Really? This cannot be undone.')) return;
+  await set(tournamentRef, { players: {}, schedule: null, playoffs: null, meta: { adminPasswordHash, createdAt: Date.now() } });
+  showToast('▶ ALL DATA CLEARED');
+});
+
+// ---- Schedule view ----
+function renderSchedule() {
+  const c = document.getElementById('scheduleContainer');
+  if (!state.schedule || !state.schedule.rounds) {
+    c.innerHTML = '<div class="empty-state">NO SCHEDULE YET<br>WAIT FOR THE SCOREKEEPER</div>';
+    return;
+  }
+  c.innerHTML = state.schedule.rounds.map((matches, i) => `
+    <div class="round-block">
+      <div class="round-header">ROUND ${i + 1}</div>
+      ${matches.map((m, j) => renderMatchCard(m, i, j)).join('')}
+    </div>`).join('');
+  c.querySelectorAll('[data-match]').forEach(card => {
+    card.addEventListener('click', () => {
+      if (!isAdmin) return showToast('VIEWER MODE — ONLY SCOREKEEPER CAN EDIT');
+      const [ri, mi] = card.dataset.match.split('-').map(Number);
+      openScoreModal({ type: 'rr', roundIdx: ri, matchIdx: mi });
+    });
+  });
+}
+
+function renderMatchCard(m, roundIdx, matchIdx) {
+  const pa = byId(m.a), pb = byId(m.b);
+  if (!pa || !pb) return '';
+  const played = m.played;
+  let aClass = '', bClass = '';
+  if (played) {
+    if (m.scoreA > m.scoreB) { aClass = 'winner'; bClass = 'loser'; }
+    else if (m.scoreB > m.scoreA) { bClass = 'winner'; aClass = 'loser'; }
+  }
+  return `
+    <div class="match-card ${played?'played':''}" data-match="${roundIdx}-${matchIdx}" style="cursor:${isAdmin?'pointer':'default'};">
+      <div class="match-side">${charSVG(pa.characterId)}<div class="name">${escapeHtml(pa.name)}</div></div>
+      <div class="match-side">
+        <div class="score ${aClass}">${played?m.scoreA:'—'}</div>
+        <div class="vs">VS</div>
+        <div class="score ${bClass}">${played?m.scoreB:'—'}</div>
+      </div>
+      <div class="match-side right"><div class="name">${escapeHtml(pb.name)}</div>${charSVG(pb.characterId)}</div>
+      <div style="font-family:var(--font-arcade); font-size:0.5rem; color:var(--pauline-pink);">${played?'✓':(isAdmin?'▶':'')}</div>
+    </div>`;
+}
+
+// ---- Score modal ----
+let currentMatchContext = null;
+
+function openScoreModal(ctx) {
+  let m;
+  if (ctx.type === 'rr') m = state.schedule.rounds[ctx.roundIdx][ctx.matchIdx];
+  else m = state.playoffs?.[ctx.key];
+  if (!m) return;
+  const pa = byId(m.a), pb = byId(m.b);
+  if (!pa || !pb) return;
+  currentMatchContext = ctx;
+  document.getElementById('modalCharA').innerHTML = charSVG(pa.characterId);
+  document.getElementById('modalCharB').innerHTML = charSVG(pb.characterId);
+  document.getElementById('modalNameA').textContent = pa.name;
+  document.getElementById('modalNameB').textContent = pb.name;
+  document.getElementById('modalScoreA').value = m.scoreA ?? 0;
+  document.getElementById('modalScoreB').value = m.scoreB ?? 0;
+  document.getElementById('scoreModalTitle').textContent = ctx.type === 'playoff' ? `★ ${ctx.key.toUpperCase()} ★` : 'ENTER THE SCORE';
+  document.getElementById('scoreModal').classList.add('active');
+  document.getElementById('modalScoreA').focus();
+}
+
+document.getElementById('cancelScoreBtn').addEventListener('click', () => { document.getElementById('scoreModal').classList.remove('active'); currentMatchContext = null; });
+document.getElementById('scoreModal').addEventListener('click', (e) => { if (e.target.id === 'scoreModal') { document.getElementById('scoreModal').classList.remove('active'); currentMatchContext = null; } });
+
+document.getElementById('saveScoreBtn').addEventListener('click', async () => {
+  if (!currentMatchContext || !isAdmin) return;
+  const a = parseInt(document.getElementById('modalScoreA').value, 10);
+  const b = parseInt(document.getElementById('modalScoreB').value, 10);
+  if (isNaN(a) || isNaN(b) || a < 0 || b < 0) return showToast('VALID SCORES REQUIRED');
+  if (a === b) return showToast('NO DRAWS IN PING PONG');
+  const ctx = currentMatchContext;
+  if (ctx.type === 'rr') {
+    await update(ref(db, `tournament/schedule/rounds/${ctx.roundIdx}/${ctx.matchIdx}`), { scoreA: a, scoreB: b, played: true });
+  } else {
+    const m = state.playoffs[ctx.key];
+    await update(ref(db, `tournament/playoffs/${ctx.key}`), { scoreA: a, scoreB: b, played: true, winner: a>b?m.a:m.b, loser: a>b?m.b:m.a });
+    await advancePlayoffs();
+  }
+  document.getElementById('scoreModal').classList.remove('active');
+  currentMatchContext = null;
+  showToast('▶ SCORE SAVED & SYNCED');
+});
+
+document.getElementById('clearScoreBtn').addEventListener('click', async () => {
+  if (!currentMatchContext || !isAdmin) return;
+  const ctx = currentMatchContext;
+  if (ctx.type === 'rr') {
+    await update(ref(db, `tournament/schedule/rounds/${ctx.roundIdx}/${ctx.matchIdx}`), { scoreA: null, scoreB: null, played: false });
+  } else {
+    await update(ref(db, `tournament/playoffs/${ctx.key}`), { scoreA: null, scoreB: null, played: false, winner: null, loser: null });
+    if (ctx.key === 'sf1' || ctx.key === 'sf2') {
+      await update(ref(db, `tournament/playoffs/final`), { a: null, b: null, scoreA: null, scoreB: null, played: false, winner: null });
+      await update(ref(db, `tournament/playoffs/third`), { a: null, b: null, scoreA: null, scoreB: null, played: false, winner: null });
+    }
+  }
+  document.getElementById('scoreModal').classList.remove('active');
+  currentMatchContext = null;
+  showToast('▶ RESULT CLEARED');
+});
+
+// ---- Standings ----
+function computeStandings() {
+  const stats = new Map();
+  Object.values(state.players).forEach(p => {
+    stats.set(p.id, { id: p.id, name: p.name, characterId: p.characterId, played: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0, tourneyPts: 0, h2h: {} });
+  });
+  if (state.schedule && state.schedule.rounds) {
+    state.schedule.rounds.forEach(round => {
+      round.forEach(m => {
+        if (!m.played) return;
+        const sa = stats.get(m.a), sb = stats.get(m.b);
+        if (!sa || !sb) return;
+        sa.played++; sb.played++;
+        sa.pointsFor += m.scoreA; sa.pointsAgainst += m.scoreB;
+        sb.pointsFor += m.scoreB; sb.pointsAgainst += m.scoreA;
+        if (m.scoreA > m.scoreB) { sa.wins++; sa.tourneyPts+=3; sb.losses++; sa.h2h[m.b]='W'; sb.h2h[m.a]='L'; }
+        else { sb.wins++; sb.tourneyPts+=3; sa.losses++; sb.h2h[m.a]='W'; sa.h2h[m.b]='L'; }
+      });
+    });
+  }
+  const arr = [...stats.values()];
+  arr.sort((x, y) => {
+    if (y.tourneyPts !== x.tourneyPts) return y.tourneyPts - x.tourneyPts;
+    const diffX = x.pointsFor - x.pointsAgainst, diffY = y.pointsFor - y.pointsAgainst;
+    if (diffY !== diffX) return diffY - diffX;
+    if (y.pointsFor !== x.pointsFor) return y.pointsFor - x.pointsFor;
+    if (x.h2h[y.id] === 'W') return -1;
+    if (y.h2h[x.id] === 'W') return 1;
+    return x.name.localeCompare(y.name);
+  });
+  return arr;
+}
+
+function renderStandings() {
+  const c = document.getElementById('standingsContainer');
+  const players = Object.values(state.players);
+  if (players.length === 0) { c.innerHTML = '<div class="empty-state">NO PLAYERS YET</div>'; return; }
+  const rows = computeStandings();
+  const totalMatches = state.schedule?.rounds ? state.schedule.rounds.reduce((a,r) => a+r.length, 0) : 0;
+  const played = state.schedule?.rounds ? state.schedule.rounds.reduce((a,r) => a + r.filter(m => m.played).length, 0) : 0;
+  c.innerHTML = `
+    <div style="font-family:var(--font-arcade); font-size:0.6rem; color:var(--coin-gold); margin-bottom:1rem;">${played}/${totalMatches} MATCHES PLAYED</div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>#</th><th>PLAYER</th><th class="center">PL</th><th class="center">W</th><th class="center">L</th><th class="center">PF</th><th class="center">PA</th><th class="center">±</th><th class="center">PTS</th></tr></thead>
+      <tbody>
+        ${rows.map((r, i) => `
+          <tr class="rank-${i+1} ${i<4 && played>0 ? 'playoff-qualifier' : ''}">
+            <td>${i+1}</td>
+            <td>${charSVG(r.characterId, 28).replace('class="char-svg"','class="mini-char"')}${escapeHtml(r.name)}</td>
+            <td class="center">${r.played}</td>
+            <td class="center">${r.wins}</td>
+            <td class="center">${r.losses}</td>
+            <td class="center">${r.pointsFor}</td>
+            <td class="center">${r.pointsAgainst}</td>
+            <td class="center">${r.pointsFor-r.pointsAgainst>0?'+':''}${r.pointsFor-r.pointsAgainst}</td>
+            <td class="center" style="color:var(--fire-yellow); font-weight:bold;">${r.tourneyPts}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+    ${totalMatches>0 && played===totalMatches && !state.playoffs && isAdmin
+      ? `<div class="mt-4 text-center"><button class="btn" id="startPlayoffsBtn">▶ START PLAYOFFS</button></div>` : ''}
+  `;
+  const sp = document.getElementById('startPlayoffsBtn');
+  if (sp) sp.addEventListener('click', async () => {
+    const top4 = computeStandings().slice(0, 4);
+    if (top4.length < 4) return showToast('NEED AT LEAST 4 PLAYERS');
+    const playoffs = {
+      sf1: { id: uid(), a: top4[0].id, b: top4[3].id, scoreA: null, scoreB: null, played: false, winner: null, loser: null },
+      sf2: { id: uid(), a: top4[1].id, b: top4[2].id, scoreA: null, scoreB: null, played: false, winner: null, loser: null },
+      final: { id: uid(), a: null, b: null, scoreA: null, scoreB: null, played: false, winner: null },
+      third: { id: uid(), a: null, b: null, scoreA: null, scoreB: null, played: false, winner: null }
+    };
+    await update(tournamentRef, { playoffs });
+    showToast('▶ PLAYOFFS ARE LIVE');
+    document.querySelector('nav button[data-view="playoffs"]').click();
+  });
+}
+
+// ---- Playoffs ----
+async function advancePlayoffs() {
+  const p = state.playoffs;
+  if (!p) return;
+  if (p.sf1.played && p.sf2.played) {
+    const updates = {};
+    if (!p.final.played && !p.final.a) { updates['final/a'] = p.sf1.winner; updates['final/b'] = p.sf2.winner; }
+    if (!p.third.played && !p.third.a) { updates['third/a'] = p.sf1.loser; updates['third/b'] = p.sf2.loser; }
+    if (Object.keys(updates).length) await update(ref(db, 'tournament/playoffs'), updates);
+  }
+}
+
+function renderPlayoffs() {
+  const c = document.getElementById('playoffsContainer');
+  const p = state.playoffs;
+  if (!p) { c.innerHTML = '<div class="empty-state">PLAYOFFS OPEN ONCE THE ROUND ROBIN IS COMPLETE</div>'; return; }
+  const pBox = (match, key) => {
+    if (!match || !match.a || !match.b) {
+      return `<div class="match-card" style="opacity:0.5;"><div class="match-side"><div class="name">TBD</div></div><div class="match-side"><div class="score">—</div><div class="vs">VS</div><div class="score">—</div></div><div class="match-side right"><div class="name">TBD</div></div></div>`;
+    }
+    const pa = byId(match.a), pb = byId(match.b);
+    const played = match.played;
+    let aClass = '', bClass = '';
+    if (played) {
+      if (match.scoreA > match.scoreB) { aClass = 'winner'; bClass = 'loser'; }
+      else { bClass = 'winner'; aClass = 'loser'; }
+    }
+    return `<div class="match-card ${played?'played':''}" data-playoff="${key}" style="cursor:${isAdmin?'pointer':'default'};">
+      <div class="match-side">${charSVG(pa.characterId)}<div class="name">${escapeHtml(pa.name)}</div></div>
+      <div class="match-side"><div class="score ${aClass}">${played?match.scoreA:'—'}</div><div class="vs">VS</div><div class="score ${bClass}">${played?match.scoreB:'—'}</div></div>
+      <div class="match-side right"><div class="name">${escapeHtml(pb.name)}</div>${charSVG(pb.characterId)}</div>
+    </div>`;
+  };
+
+  c.innerHTML = `
+    <div class="bracket">
+      <div class="bracket-round"><h3>SEMIFINALS</h3>${pBox(p.sf1, 'sf1')}${pBox(p.sf2, 'sf2')}</div>
+      <div class="bracket-round"><h3>★ THE FINALE ★</h3>${pBox(p.final, 'final')}<h3 style="color:var(--coin-gold); margin-top:1rem;">3RD PLACE</h3>${pBox(p.third, 'third')}</div>
+      <div class="bracket-round">
+        <h3>THE THRONE</h3>
+        ${p.final.played && p.final.winner ? `
+          <div class="throne" style="padding:1rem;">
+            <svg class="crown-svg" viewBox="0 0 64 64">
+              <rect x="8" y="28" width="48" height="20" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+              <polygon points="8,28 16,14 24,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+              <polygon points="24,28 32,10 40,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+              <polygon points="40,28 48,14 56,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
+              <circle cx="16" cy="14" r="3" fill="#ef7d00"/>
+              <circle cx="32" cy="10" r="3" fill="#c8402c"/>
+              <circle cx="48" cy="14" r="3" fill="#ef7d00"/>
+            </svg>
+            ${charSVG(byId(p.final.winner).characterId, 80)}
+            <div class="king-label">KING PONG</div>
+            <div class="king-name">${escapeHtml(byId(p.final.winner).name)}</div>
+          </div>
+        ` : '<div class="empty-state" style="padding:2rem 0;">AWAITING THE<br>FINAL BATTLE</div>'}
+      </div>
+    </div>`;
+
+  c.querySelectorAll('[data-playoff]').forEach(card => {
+    card.addEventListener('click', () => {
+      if (!isAdmin) return showToast('VIEWER MODE — ONLY SCOREKEEPER CAN EDIT');
+      openScoreModal({ type: 'playoff', key: card.dataset.playoff });
+    });
+  });
+}
+
+function updateCurrentKing() {
+  const el = document.getElementById('currentKing');
+  if (state.playoffs?.final?.played && state.playoffs.final.winner) {
+    const w = byId(state.playoffs.final.winner);
+    if (w) { el.textContent = '★ ' + w.name.toUpperCase() + ' ★'; return; }
+  }
+  if (state.schedule?.rounds) {
+    const played = state.schedule.rounds.some(r => r.some(m => m.played));
+    if (played) {
+      const leader = computeStandings()[0];
+      if (leader && leader.tourneyPts > 0) { el.textContent = leader.name.toUpperCase() + ' (LEADER)'; return; }
+    }
+  }
+  el.textContent = '— TBA —';
+}
+
+function updateCountdowns() {
+  const now = new Date();
+  const start = new Date('2026-05-01T00:00:00');
+  const finale = new Date('2026-09-05T18:00:00');
+  const banner = document.getElementById('countdownBanner');
+  if (now < start) {
+    const days = Math.ceil((start - now) / 86400000);
+    banner.textContent = `▶ TOURNAMENT STARTS IN ${days} DAY${days===1?'':'S'} ◄`;
+  } else if (now < finale) {
+    const days = Math.ceil((finale - now) / 86400000);
+    banner.textContent = `▶ ${days} DAY${days===1?'':'S'} UNTIL THE FINALE ◄`;
+  } else {
+    banner.textContent = '▶ THE TOURNAMENT HAS CONCLUDED ◄';
+  }
+  const grid = document.getElementById('finalCountdown');
+  if (grid) {
+    const diff = Math.max(0, finale - now);
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    grid.innerHTML = `
+      <div class="countdown-box"><span class="num">${d}</span><span class="lbl">DAYS</span></div>
+      <div class="countdown-box"><span class="num">${String(h).padStart(2,'0')}</span><span class="lbl">HOURS</span></div>
+      <div class="countdown-box"><span class="num">${String(m).padStart(2,'0')}</span><span class="lbl">MIN</span></div>
+      <div class="countdown-box"><span class="num">${String(s).padStart(2,'0')}</span><span class="lbl">SEC</span></div>`;
+  }
+}
+
+function render() {
+  renderCharGrid();
+  renderPlayers();
+  renderSchedule();
+  renderStandings();
+  renderPlayoffs();
+  updateCurrentKing();
+}
+
+render();
+updateCountdowns();
+setInterval(updateCountdowns, 1000);
+
+window.addEventListener('error', (e) => { console.error('KingPong error:', e.error); });
+</script>
+</body>
+</html>
