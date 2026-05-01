@@ -157,7 +157,8 @@
   td .mini-char { width: 28px; height: 28px; vertical-align: middle; margin-right: 0.5rem; }
 
   .round-block { margin-bottom: 2rem; }
-  .round-header { font-family: var(--font-arcade); font-size: 0.75rem; color: var(--fire-yellow); padding: 0.6rem 1rem; background: var(--girder-dark); border-left: 6px solid var(--pauline-pink); margin-bottom: 0.8rem; letter-spacing: 0.1em; }
+  .round-header { font-family: var(--font-arcade); font-size: 0.75rem; color: var(--fire-yellow); padding: 0.6rem 1rem; background: var(--girder-dark); border-left: 6px solid var(--pauline-pink); margin-bottom: 0.8rem; letter-spacing: 0.1em; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .round-header .round-date { font-size: 0.6rem; color: var(--coin-gold); letter-spacing: 0.1em; }
   .match-card { background: var(--sky-black); border: 2px solid var(--girder-blue); padding: 0.8rem; margin-bottom: 0.6rem; display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 0.8rem; }
   .match-card.played { border-color: var(--fire-yellow); background: #1a1a2a; }
   .match-side { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
@@ -432,18 +433,17 @@
   </div>
 </div>
 
-<script>
-  window.__KINGPONG_CONFIG = {
-    apiKey: "AIzaSyC_ehQtF3e3c6vtq24C_xnfowVIDmRTR3o",
-    authDomain: "king-pong-58a90.firebaseapp.com",
-    databaseURL: "https://king-pong-58a90-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "king-pong-58a90",
-    storageBucket: "king-pong-58a90.firebasestorage.app",
-    messagingSenderId: "452108703383",
-    appId: "1:452108703383:web:6db0908ae300b4dae9fbd2",
-    measurementId: "G-QX2LY9E51P"
-  };
-</script>
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC_ehQtF3e3c6vtq24C_xnfowVIDmRTR3o",
+  authDomain: "king-pong-58a90.firebaseapp.com",
+  databaseURL: "https://king-pong-58a90-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "king-pong-58a90",
+  storageBucket: "king-pong-58a90.firebasestorage.app",
+  messagingSenderId: "452108703383",
+  appId: "1:452108703383:web:6db0908ae300b4dae9fbd2",
+  measurementId: "G-QX2LY9E51P"
+};
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js';
@@ -779,15 +779,53 @@ document.getElementById('resetAllBtn').addEventListener('click', async () => {
 });
 
 // ---- Schedule view ----
+// Verdeel rondes evenredig over de zomerweekends.
+// Eerste weekend: za 2 mei 2026. Laatste weekend voor finale: za 29 aug 2026.
+// (Finale-weekend = za 5 sep 2026, dat blijft vrij voor de eindfase.)
+function getRoundDates(numRounds) {
+  if (numRounds < 1) return [];
+  const firstSat = new Date(2026, 4, 2);   // 2 mei 2026 (maand is 0-based: 4=mei)
+  const lastSat  = new Date(2026, 7, 29);  // 29 aug 2026
+  const totalDays = (lastSat - firstSat) / 86400000; // 119 dagen = 17 weken
+  const dates = [];
+  if (numRounds === 1) {
+    dates.push(new Date(firstSat));
+  } else {
+    for (let i = 0; i < numRounds; i++) {
+      // Verdeel evenredig en rond af op de dichtste zaterdag
+      const offsetDays = Math.round((totalDays * i) / (numRounds - 1) / 7) * 7;
+      const d = new Date(firstSat);
+      d.setDate(firstSat.getDate() + offsetDays);
+      dates.push(d);
+    }
+  }
+  return dates;
+}
+
+function formatRoundDate(d) {
+  const sun = new Date(d);
+  sun.setDate(d.getDate() + 1);
+  const months = ['JAN','FEB','MRT','APR','MEI','JUN','JUL','AUG','SEP','OKT','NOV','DEC'];
+  // Indien zelfde maand: "2-3 MEI", anders "30 MEI - 1 JUN"
+  if (d.getMonth() === sun.getMonth()) {
+    return `${d.getDate()}-${sun.getDate()} ${months[d.getMonth()]}`;
+  }
+  return `${d.getDate()} ${months[d.getMonth()]} - ${sun.getDate()} ${months[sun.getMonth()]}`;
+}
+
 function renderSchedule() {
   const c = document.getElementById('scheduleContainer');
   if (!state.schedule || !state.schedule.rounds) {
     c.innerHTML = '<div class="empty-state">NOG GEEN KALENDER<br>WACHT TOT DE SCOREKEEPER ZE MAAKT</div>';
     return;
   }
+  const roundDates = getRoundDates(state.schedule.rounds.length);
   c.innerHTML = state.schedule.rounds.map((matches, i) => `
     <div class="round-block">
-      <div class="round-header">RONDE ${i + 1}</div>
+      <div class="round-header">
+        <span>RONDE ${i + 1}</span>
+        <span class="round-date">📅 ${formatRoundDate(roundDates[i])}</span>
+      </div>
       ${matches.map((m, j) => renderMatchCard(m, i, j)).join('')}
     </div>`).join('');
   c.querySelectorAll('[data-match]').forEach(card => {
