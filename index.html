@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KING PONG — Summer Tournament 2026</title>
+<title>KING PONG — Zomertoernooi 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -190,7 +190,7 @@
 
   .throne { text-align: center; padding: 2rem 1rem; background: radial-gradient(ellipse at top, rgba(247,195,0,0.2), transparent 70%); }
   .throne .crown-svg { width: 80px; height: 80px; margin-bottom: 1rem; }
-  .throne .king-label { font-family: var(--font-arcade); font-size: 1rem; color: var(--fire-yellow); letter-spacing: 0.2em; margin-bottom: 0.5rem; text-shadow: 3px 3px 0 var(--brick-shadow); }
+  .throne .king-label { font-family: var(--font-arcade); font-size: clamp(0.55rem, 1.6vw, 0.95rem); color: var(--fire-yellow); letter-spacing: 0.15em; margin-bottom: 0.8rem; text-shadow: 3px 3px 0 var(--brick-shadow); line-height: 1.6; padding: 0 0.5rem; }
   .throne .king-name { font-family: var(--font-arcade); font-size: 1.8rem; color: var(--coin-gold); letter-spacing: 0.1em; text-shadow: 4px 4px 0 var(--brick-red); }
 
   .final-countdown { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; max-width: 500px; margin: 0 auto; }
@@ -230,123 +230,158 @@
 
 <div class="barrel-bg" id="barrelBg"></div>
 
-<div class="admin-bar" id="adminBar">VIEWER MODE — <a id="adminToggleLink">Login as scorekeeper</a></div>
+<div class="admin-bar" id="adminBar">KIJKER MODUS — <a id="adminToggleLink">Login als scorekeeper</a></div>
 
 <header>
   <div class="title">KING PONG</div>
-  <div class="subtitle">★ SUMMER TOURNAMENT 2026 ★</div>
-  <div class="dates">01 MAY ▸▸▸ 06 SEPTEMBER</div>
+  <div class="subtitle">★ ZOMERTOERNOOI 2026 ★</div>
+  <div class="dates">01 MEI ▸▸▸ 06 SEPTEMBER</div>
   <div class="sync-indicator" id="syncIndicator">
-    <span class="sync-dot"></span> <span id="syncLabel">CONNECTING…</span>
+    <span class="sync-dot"></span> <span id="syncLabel">VERBINDEN…</span>
   </div>
 </header>
 
-<div class="countdown-banner" id="countdownBanner">LOADING...</div>
+<div class="countdown-banner" id="countdownBanner">LADEN...</div>
 
 <nav>
-  <button data-view="home" class="active">🏠 HOME</button>
-  <button data-view="register">➕ JOIN</button>
-  <button data-view="players">👥 PLAYERS</button>
-  <button data-view="schedule">📅 SCHEDULE</button>
-  <button data-view="standings">🏆 STANDINGS</button>
-  <button data-view="playoffs">👑 PLAYOFFS</button>
+  <button data-view="home" class="active">🏠 START</button>
+  <button data-view="register">➕ INSCHRIJVEN</button>
+  <button data-view="players">👥 SPELERS</button>
+  <button data-view="schedule">📅 KALENDER</button>
+  <button data-view="standings">🏆 RANGSCHIKKING</button>
+  <button data-view="playoffs">👑 EINDFASE</button>
 </nav>
 
 <main>
   <section class="view active" id="view-home">
     <div class="throne" id="throne">
-      <svg class="crown-svg" viewBox="0 0 64 64">
-        <rect x="8" y="28" width="48" height="20" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
-        <polygon points="8,28 16,14 24,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
-        <polygon points="24,28 32,10 40,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
-        <polygon points="40,28 48,14 56,28" fill="#ffd93d" stroke="#7a1d0f" stroke-width="2"/>
-        <circle cx="16" cy="14" r="3" fill="#ef7d00"/>
-        <circle cx="32" cy="10" r="3" fill="#c8402c"/>
-        <circle cx="48" cy="14" r="3" fill="#ef7d00"/>
+      <svg class="kong-scene" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="width:240px; height:auto; display:block; margin:0 auto 1rem;">
+        <rect x="0" y="0" width="200" height="240" fill="#0a0a14"/>
+        <circle cx="160" cy="40" r="14" fill="#ffd93d"/>
+        <circle cx="156" cy="38" r="3" fill="#a07a00"/>
+        <circle cx="164" cy="44" r="2" fill="#a07a00"/>
+        <rect x="20" y="30" width="2" height="2" fill="#fff"/>
+        <rect x="50" y="20" width="2" height="2" fill="#fff"/>
+        <rect x="120" y="30" width="2" height="2" fill="#f7c300"/>
+        <rect x="0" y="220" width="200" height="20" fill="#2a4a1a"/>
+        <rect x="0" y="220" width="200" height="3" fill="#4cd964"/>
+        <rect x="92" y="130" width="16" height="90" fill="#888"/>
+        <rect x="92" y="130" width="3" height="90" fill="#aaa"/>
+        <rect x="105" y="130" width="3" height="90" fill="#555"/>
+        <rect x="88" y="170" width="24" height="3" fill="#666"/>
+        <rect x="88" y="195" width="24" height="3" fill="#666"/>
+        <circle cx="100" cy="105" r="38" fill="#3a8cf0"/>
+        <circle cx="100" cy="105" r="38" fill="none" stroke="#14305f" stroke-width="2"/>
+        <ellipse cx="88" cy="95" rx="9" ry="6" fill="#4cd964"/>
+        <ellipse cx="112" cy="110" rx="7" ry="5" fill="#4cd964"/>
+        <rect x="95" y="125" width="12" height="4" fill="#4cd964"/>
+        <rect x="96" y="135" width="8" height="4" fill="#666"/>
+        <rect x="99" y="62" width="2" height="8" fill="#aaa"/>
+        <rect x="50" y="92" width="22" height="20" fill="#a04d1c"/>
+        <rect x="50" y="92" width="22" height="3" fill="#5a2a0a"/>
+        <rect x="48" y="78" width="26" height="16" fill="#a04d1c"/>
+        <rect x="52" y="82" width="5" height="5" fill="#fff"/>
+        <rect x="65" y="82" width="5" height="5" fill="#fff"/>
+        <rect x="54" y="84" width="3" height="3" fill="#000"/>
+        <rect x="67" y="84" width="3" height="3" fill="#000"/>
+        <rect x="55" y="90" width="12" height="3" fill="#5a2a0a"/>
+        <rect x="55" y="98" width="12" height="10" fill="#c56a2e"/>
+        <rect x="68" y="100" width="16" height="6" fill="#a04d1c"/>
+        <rect x="38" y="86" width="14" height="5" fill="#a04d1c"/>
+        <rect x="28" y="80" width="6" height="14" fill="#a04d1c"/>
+        <rect x="18" y="68" width="3" height="14" fill="#5a2a0a"/>
+        <rect x="6" y="56" width="20" height="14" fill="#c8402c"/>
+        <rect x="6" y="56" width="20" height="3" fill="#7a1d0f"/>
+        <rect x="6" y="65" width="20" height="2" fill="#7a1d0f"/>
+        <rect x="52" y="112" width="6" height="14" fill="#a04d1c"/>
+        <rect x="64" y="112" width="6" height="14" fill="#a04d1c"/>
+        <rect x="0" y="62" width="6" height="2" fill="#f7c300"/>
+        <rect x="0" y="68" width="4" height="2" fill="#f7c300"/>
+        <rect x="0" y="74" width="6" height="2" fill="#f7c300"/>
       </svg>
-      <div class="king-label">CURRENT KING PONG</div>
-      <div class="king-name" id="currentKing">— TBA —</div>
+      <div class="king-label">WIE WORDT KING PONG VAN DE ZOMER 2026?</div>
+      <div class="king-name" id="currentKing"></div>
     </div>
 
     <div class="panel">
-      <h2 class="section-title">TOURNAMENT INTEL</h2>
+      <h2 class="section-title">TOERNOOI-INFO</h2>
       <p style="font-size:1.2rem; line-height:1.8;">
-        The summer-long battle for the <strong style="color:var(--fire-yellow)">King Pong</strong> throne.
-        Every player faces every other player in the round-robin. The top 4 climb the ladder
-        into the <strong style="color:var(--pauline-pink)">playoffs</strong>. One will be crowned at the
-        <strong style="color:var(--coin-gold)">Grand Finale</strong> on the first weekend of September.
+        De zomerlange strijd om de <strong style="color:var(--fire-yellow)">King Pong</strong>-troon.
+        Iedereen speelt één keer tegen elkaar in de groepsfase. De top 4 stoot door
+        naar de <strong style="color:var(--pauline-pink)">eindfase</strong>. Eén iemand wordt gekroond op de
+        <strong style="color:var(--coin-gold)">Grote Finale</strong> in het eerste weekend van september.
       </p>
       <div class="mt-4">
-        <div style="font-family: var(--font-arcade); font-size: 0.7rem; color: var(--pauline-pink); margin-bottom: 1rem; letter-spacing: 0.1em;">⏱ FINALE COUNTDOWN</div>
+        <div style="font-family: var(--font-arcade); font-size: 0.7rem; color: var(--pauline-pink); margin-bottom: 1rem; letter-spacing: 0.1em;">⏱ AFTELLEN NAAR DE FINALE</div>
         <div class="final-countdown" id="finalCountdown"></div>
       </div>
     </div>
 
     <div class="panel">
-      <h2 class="section-title">HOW IT WORKS</h2>
+      <h2 class="section-title">HOE WERKT HET</h2>
       <ul style="list-style:none; font-size:1.15rem; line-height:2;">
-        <li>▸ Click <strong style="color:var(--fire-yellow)">JOIN</strong> to register — everybody picks a name, e-mail, and character.</li>
-        <li>▸ The scorekeeper generates the schedule once everyone is in.</li>
-        <li>▸ Scores enter live — everyone on the same URL sees updates instantly.</li>
-        <li>▸ Win = <strong style="color:var(--coin-gold)">3 points</strong>, Loss = 0. Tiebreakers: diff, then head-to-head.</li>
-        <li>▸ Top 4 advance. Winner of the final = <strong style="color:var(--fire-yellow)">KING PONG</strong>.</li>
+        <li>▸ Klik op <strong style="color:var(--fire-yellow)">INSCHRIJVEN</strong> — iedereen kiest een naam, e-mail en karakter.</li>
+        <li>▸ Zodra alle spelers ingeschreven zijn maakt de scorekeeper de kalender.</li>
+        <li>▸ Scores worden live ingevoerd — iedereen op dezelfde link ziet meteen de update.</li>
+        <li>▸ Winst = <strong style="color:var(--coin-gold)">3 punten</strong>, verlies = 0. Bij gelijke stand: puntensaldo, dan onderling resultaat.</li>
+        <li>▸ Top 4 gaat door. Winnaar van de finale = <strong style="color:var(--fire-yellow)">KING PONG</strong>.</li>
       </ul>
     </div>
   </section>
 
   <section class="view" id="view-register">
     <div class="panel">
-      <h2 class="section-title">ENTER THE ARENA</h2>
+      <h2 class="section-title">SCHRIJF JE IN</h2>
       <form class="register" id="registerForm">
-        <div><label for="reg-name">PLAYER NAME</label><input type="text" id="reg-name" maxlength="20" required placeholder="e.g. Mario"></div>
-        <div><label for="reg-email">E-MAIL</label><input type="email" id="reg-email" required placeholder="jij@voorbeeld.com"></div>
-        <div><label>PICK YOUR CHARACTER</label><div class="char-grid" id="charGrid"></div></div>
-        <div><button type="submit" class="btn">► REGISTER</button></div>
+        <div><label for="reg-name">SPELERSNAAM</label><input type="text" id="reg-name" maxlength="20" required placeholder="bv. Mario"></div>
+        <div><label for="reg-email">E-MAILADRES</label><input type="email" id="reg-email" required placeholder="jij@voorbeeld.com"></div>
+        <div><label>KIES JE KARAKTER</label><div class="char-grid" id="charGrid"></div></div>
+        <div><button type="submit" class="btn">► INSCHRIJVEN</button></div>
       </form>
     </div>
   </section>
 
   <section class="view" id="view-players">
     <div class="panel">
-      <h2 class="section-title">REGISTERED CHALLENGERS</h2>
-      <div id="playersCount" style="font-family:var(--font-arcade); font-size:0.7rem; color:var(--coin-gold); margin-bottom:1rem;">0 PLAYERS</div>
+      <h2 class="section-title">INGESCHREVEN UITDAGERS</h2>
+      <div id="playersCount" style="font-family:var(--font-arcade); font-size:0.7rem; color:var(--coin-gold); margin-bottom:1rem;">0 SPELERS</div>
       <div class="players-list" id="playersList"></div>
       <div class="mt-4 flex-row" id="adminControls" style="display:none;">
-        <button class="btn btn-blue" id="generateScheduleBtn">⚙ GENERATE SCHEDULE</button>
+        <button class="btn btn-blue" id="generateScheduleBtn">⚙ KALENDER MAKEN</button>
         <span style="font-family:var(--font-screen); font-size:1.1rem; color:#888;">(min. 3 spelers)</span>
       </div>
       <div class="danger-zone" id="dangerZone" style="display:none;">
-        <p>⚠ DANGER ZONE (SCOREKEEPER ONLY) ⚠</p>
-        <button class="btn btn-red btn-small" id="resetAllBtn">RESET EVERYTHING</button>
+        <p>⚠ GEVARENZONE (ENKEL SCOREKEEPER) ⚠</p>
+        <button class="btn btn-red btn-small" id="resetAllBtn">ALLES WISSEN</button>
       </div>
     </div>
   </section>
 
   <section class="view" id="view-schedule">
-    <div class="panel"><h2 class="section-title">ROUND ROBIN SCHEDULE</h2><div id="scheduleContainer"><div class="empty-state">NO SCHEDULE YET</div></div></div>
+    <div class="panel"><h2 class="section-title">KALENDER GROEPSFASE</h2><div id="scheduleContainer"><div class="empty-state">NOG GEEN KALENDER</div></div></div>
   </section>
 
   <section class="view" id="view-standings">
-    <div class="panel"><h2 class="section-title">LEADERBOARD</h2><div id="standingsContainer"><div class="empty-state">PLAY SOME MATCHES TO SEE THE LADDER</div></div></div>
+    <div class="panel"><h2 class="section-title">RANGSCHIKKING</h2><div id="standingsContainer"><div class="empty-state">SPEEL EERST WEDSTRIJDEN OM DE STAND TE ZIEN</div></div></div>
   </section>
 
   <section class="view" id="view-playoffs">
-    <div class="panel"><h2 class="section-title">👑 PLAYOFF BRACKET — TOP 4</h2><div id="playoffsContainer"><div class="empty-state">PLAYOFFS OPEN ONCE THE ROUND ROBIN IS COMPLETE</div></div></div>
+    <div class="panel"><h2 class="section-title">👑 EINDFASE — TOP 4</h2><div id="playoffsContainer"><div class="empty-state">DE EINDFASE START NA DE GROEPSFASE</div></div></div>
   </section>
 </main>
 
 <div class="modal-overlay" id="scoreModal">
   <div class="modal">
-    <h3 id="scoreModalTitle">ENTER THE SCORE</h3>
+    <h3 id="scoreModalTitle">VOER DE SCORE IN</h3>
     <div class="score-entry">
       <div class="player-label"><div id="modalCharA"></div><div class="name" id="modalNameA"></div><input type="number" min="0" max="99" id="modalScoreA" value="0"></div>
       <div style="font-family:var(--font-arcade); color:var(--pauline-pink); font-size:1rem;">VS</div>
       <div class="player-label"><div id="modalCharB"></div><div class="name" id="modalNameB"></div><input type="number" min="0" max="99" id="modalScoreB" value="0"></div>
     </div>
     <div class="modal-buttons">
-      <button class="btn" id="saveScoreBtn">✓ SAVE</button>
-      <button class="btn btn-red btn-small" id="clearScoreBtn">CLEAR RESULT</button>
-      <button class="btn btn-blue btn-small" id="cancelScoreBtn">CANCEL</button>
+      <button class="btn" id="saveScoreBtn">✓ OPSLAAN</button>
+      <button class="btn btn-red btn-small" id="clearScoreBtn">UITSLAG WISSEN</button>
+      <button class="btn btn-blue btn-small" id="cancelScoreBtn">ANNULEREN</button>
     </div>
   </div>
 </div>
@@ -354,18 +389,18 @@
 <div class="modal-overlay" id="adminModal">
   <div class="modal">
     <h3>SCOREKEEPER LOGIN</h3>
-    <p style="font-family:var(--font-screen); font-size:1.1rem; color:#aaa; margin-bottom:1rem;">Enter the scorekeeper password to unlock score entry, schedule generation, and reset controls.</p>
-    <input type="password" id="adminPassword" placeholder="password">
+    <p style="font-family:var(--font-screen); font-size:1.1rem; color:#aaa; margin-bottom:1rem;">Geef het scorekeeper-paswoord in om scores in te voeren, de kalender te maken en alles te kunnen resetten.</p>
+    <input type="password" id="adminPassword" placeholder="paswoord">
     <div class="modal-buttons mt-4">
       <button class="btn" id="adminLoginBtn">✓ LOGIN</button>
-      <button class="btn btn-blue btn-small" id="adminCancelBtn">CANCEL</button>
+      <button class="btn btn-blue btn-small" id="adminCancelBtn">ANNULEREN</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<footer>★ KING PONG 2026 ★ PRESS START TO CONTINUE ★ IT'S ON LIKE DONKEY KONG ★</footer>
+<footer>★ KING PONG 2026 ★ DRUK START OM VERDER TE GAAN ★ IT'S ON LIKE DONKEY KONG ★</footer>
 
 <div class="setup-banner" id="setupBanner" style="display:none;">
   <div class="panel" style="max-width:720px;">
@@ -396,18 +431,20 @@
     </div>
   </div>
 </div>
+
 <script>
-     window.__KINGPONG_CONFIG = {
-       apiKey: "AIzaSyC_ehQtF3e3c6vtq24C_xnfowVIDmRTR3o",
-       authDomain: "king-pong-58a90.firebaseapp.com",
-       databaseURL: "https://king-pong-58a90-default-rtdb.europe-west1.firebasedatabase.app",
-       projectId: "king-pong-58a90",
-       storageBucket: "king-pong-58a90.firebasestorage.app",
-       messagingSenderId: "452108703383",
-       appId: "1:452108703383:web:6db0908ae300b4dae9fbd2",
-       measurementId: "G-QX2LY9E51P"
-     };
-   </script>
+  window.__KINGPONG_CONFIG = {
+    apiKey: "AIzaSyC_ehQtF3e3c6vtq24C_xnfowVIDmRTR3o",
+    authDomain: "king-pong-58a90.firebaseapp.com",
+    databaseURL: "https://king-pong-58a90-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "king-pong-58a90",
+    storageBucket: "king-pong-58a90.firebasestorage.app",
+    messagingSenderId: "452108703383",
+    appId: "1:452108703383:web:6db0908ae300b4dae9fbd2",
+    measurementId: "G-QX2LY9E51P"
+  };
+</script>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js';
 import { getDatabase, ref, onValue, set, update, remove, get } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js';
@@ -456,12 +493,12 @@ function byId(id) { return state.players[id]; }
 // ---- Setup banner ----
 if (!firebaseConfig) {
   document.getElementById('setupBanner').style.display = 'flex';
-  setSyncStatus('config', 'NEEDS SETUP');
+  setSyncStatus('config', 'SETUP NODIG');
 }
 
 document.getElementById('saveConfigBtn').addEventListener('click', () => {
   const text = document.getElementById('configInput').value.trim();
-  if (!text) return showToast('PASTE YOUR CONFIG FIRST');
+  if (!text) return showToast('PLAK EERST JE CONFIG');
   let objText = text;
   const m = text.match(/=\s*(\{[\s\S]*\})/);
   if (m) objText = m[1];
@@ -471,10 +508,10 @@ document.getElementById('saveConfigBtn').addEventListener('click', () => {
     if (!cfg.databaseURL) throw new Error('databaseURL ontbreekt — zorg dat je Realtime Database hebt aangemaakt');
     if (!cfg.apiKey) throw new Error('apiKey ontbreekt');
     localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(cfg));
-    showToast('▶ CONFIG SAVED — RELOADING');
+    showToast('▶ CONFIG OPGESLAGEN — HERLADEN');
     setTimeout(() => location.reload(), 900);
   } catch (e) {
-    showToast('CONFIG ERROR: ' + e.message);
+    showToast('CONFIG FOUT: ' + e.message);
   }
 });
 
@@ -563,16 +600,16 @@ async function initFirebase() {
       state.playoffs = val.playoffs || null;
       state.meta = val.meta || {};
       adminPasswordHash = state.meta.adminPasswordHash || null;
-      setSyncStatus('online', 'LIVE SYNC ACTIVE');
+      setSyncStatus('online', 'LIVE SYNC ACTIEF');
       render();
     }, (err) => {
       console.error('Firebase onValue error', err);
-      setSyncStatus('offline', 'SYNC ERROR — CHECK DB RULES');
+      setSyncStatus('offline', 'SYNC FOUT — CHECK DB RULES');
     });
   } catch (e) {
     console.error('Firebase init failed', e);
-    setSyncStatus('offline', 'CONFIG INVALID');
-    showToast('FIREBASE CONFIG FAILED: ' + e.message);
+    setSyncStatus('offline', 'CONFIG ONGELDIG');
+    showToast('FIREBASE CONFIG MISLUKT: ' + e.message);
   }
 }
 if (firebaseConfig) initFirebase();
@@ -582,10 +619,10 @@ const adminBar = document.getElementById('adminBar');
 function updateAdminUI() {
   if (isAdmin) {
     adminBar.classList.add('admin-mode');
-    adminBar.innerHTML = 'SCOREKEEPER MODE ACTIVE — <a id="adminToggleLink" style="color:var(--coin-gold);">Logout</a>';
+    adminBar.innerHTML = 'SCOREKEEPER MODUS ACTIEF — <a id="adminToggleLink" style="color:var(--coin-gold);">Uitloggen</a>';
   } else {
     adminBar.classList.remove('admin-mode');
-    adminBar.innerHTML = 'VIEWER MODE — <a id="adminToggleLink">Login as scorekeeper</a>';
+    adminBar.innerHTML = 'KIJKER MODUS — <a id="adminToggleLink">Login als scorekeeper</a>';
   }
   document.getElementById('adminToggleLink').addEventListener('click', onAdminToggle);
   const ctrl = document.getElementById('adminControls');
@@ -598,21 +635,21 @@ async function onAdminToggle() {
   if (isAdmin) {
     isAdmin = false;
     localStorage.removeItem(LS_ADMIN_KEY);
-    showToast('▶ LOGGED OUT');
+    showToast('▶ UITGELOGD');
     updateAdminUI(); render(); return;
   }
-  if (!db) return showToast('NO CONNECTION YET');
+  if (!db) return showToast('NOG GEEN VERBINDING');
   if (!adminPasswordHash) {
-    const p1 = prompt('No scorekeeper password set yet. Create one now:');
+    const p1 = prompt('Er is nog geen scorekeeper-paswoord ingesteld. Kies er nu één:');
     if (!p1) return;
-    const p2 = prompt('Confirm password:');
-    if (p1 !== p2) return showToast('PASSWORDS DO NOT MATCH');
+    const p2 = prompt('Bevestig het paswoord:');
+    if (p1 !== p2) return showToast('PASWOORDEN KOMEN NIET OVEREEN');
     const hash = await sha256(p1);
     await update(ref(db, 'tournament/meta'), { adminPasswordHash: hash });
     adminPasswordHash = hash;
     isAdmin = true;
     localStorage.setItem(LS_ADMIN_KEY, '1');
-    showToast('▶ SCOREKEEPER PASSWORD SET');
+    showToast('▶ SCOREKEEPER-PASWOORD INGESTELD');
     updateAdminUI(); render(); return;
   }
   document.getElementById('adminModal').classList.add('active');
@@ -628,10 +665,10 @@ document.getElementById('adminLoginBtn').addEventListener('click', async () => {
     isAdmin = true;
     localStorage.setItem(LS_ADMIN_KEY, '1');
     document.getElementById('adminModal').classList.remove('active');
-    showToast('▶ WELCOME SCOREKEEPER');
+    showToast('▶ WELKOM SCOREKEEPER');
     updateAdminUI(); render();
   } else {
-    showToast('WRONG PASSWORD');
+    showToast('VERKEERD PASWOORD');
   }
 });
 document.getElementById('adminCancelBtn').addEventListener('click', () => document.getElementById('adminModal').classList.remove('active'));
@@ -655,21 +692,21 @@ function renderCharGrid() {
 // ---- Registration ----
 document.getElementById('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!db) return showToast('NO CONNECTION YET');
+  if (!db) return showToast('NOG GEEN VERBINDING');
   const name = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
-  if (!name) return showToast('NAME REQUIRED');
-  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showToast('VALID EMAIL REQUIRED');
-  if (!selectedChar) return showToast('PICK A CHARACTER');
+  if (!name) return showToast('NAAM VERPLICHT');
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showToast('GELDIG E-MAILADRES VERPLICHT');
+  if (!selectedChar) return showToast('KIES EEN KARAKTER');
   const playerValues = Object.values(state.players);
-  if (playerValues.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('NAME ALREADY TAKEN');
-  if (playerValues.some(p => p.characterId === selectedChar)) return showToast('CHARACTER ALREADY TAKEN');
-  if (state.schedule) return showToast('SCHEDULE LOCKED — SCOREKEEPER MUST RESET TO ADD PLAYERS');
+  if (playerValues.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('NAAM AL IN GEBRUIK');
+  if (playerValues.some(p => p.characterId === selectedChar)) return showToast('KARAKTER AL GEKOZEN');
+  if (state.schedule) return showToast('KALENDER VERGRENDELD — SCOREKEEPER MOET RESETTEN OM SPELERS TOE TE VOEGEN');
   const id = uid();
   await set(ref(db, `tournament/players/${id}`), { id, name, email, characterId: selectedChar, joinedAt: Date.now() });
   selectedChar = null;
   e.target.reset();
-  showToast('▶ ' + name.toUpperCase() + ' JOINED THE ARENA');
+  showToast('▶ ' + name.toUpperCase() + ' HEEFT DE ARENA BETREDEN');
   document.querySelector('nav button[data-view="players"]').click();
 });
 
@@ -677,9 +714,9 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
 function renderPlayers() {
   const list = document.getElementById('playersList');
   const players = Object.values(state.players).sort((a,b) => (a.joinedAt||0) - (b.joinedAt||0));
-  document.getElementById('playersCount').textContent = `${players.length} PLAYER${players.length===1?'':'S'} REGISTERED`;
+  document.getElementById('playersCount').textContent = `${players.length} SPELER${players.length===1?'':'S'} INGESCHREVEN`;
   if (players.length === 0) {
-    list.innerHTML = '<div class="empty-state">NO PLAYERS YET<br>CLICK JOIN TO REGISTER</div>';
+    list.innerHTML = '<div class="empty-state">NOG GEEN SPELERS<br>KLIK INSCHRIJVEN OM TE STARTEN</div>';
     return;
   }
   list.innerHTML = players.map(p => `
@@ -693,7 +730,7 @@ function renderPlayers() {
     </div>`).join('');
   list.querySelectorAll('[data-remove]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      if (!confirm('Remove this player?')) return;
+      if (!confirm('Deze speler verwijderen?')) return;
       await remove(ref(db, `tournament/players/${btn.dataset.remove}`));
     });
   });
@@ -725,37 +762,37 @@ function generateRoundRobin(players) {
 document.getElementById('generateScheduleBtn').addEventListener('click', async () => {
   if (!isAdmin) return;
   const players = Object.values(state.players).sort((a,b) => (a.joinedAt||0) - (b.joinedAt||0));
-  if (players.length < 3) return showToast('MINIMUM 3 PLAYERS');
-  if (state.schedule && !confirm('Schedule already exists. Regenerate and lose all results?')) return;
+  if (players.length < 3) return showToast('MINIMUM 3 SPELERS');
+  if (state.schedule && !confirm('Er bestaat al een kalender. Opnieuw maken en alle uitslagen verliezen?')) return;
   const rounds = generateRoundRobin(players);
   await update(tournamentRef, { schedule: { rounds, createdAt: Date.now() }, playoffs: null });
-  showToast('▶ SCHEDULE GENERATED');
+  showToast('▶ KALENDER AANGEMAAKT');
   document.querySelector('nav button[data-view="schedule"]').click();
 });
 
 document.getElementById('resetAllBtn').addEventListener('click', async () => {
   if (!isAdmin) return;
-  if (!confirm('WIPE EVERYTHING? Players, schedule, results, playoffs — all gone for everyone.')) return;
-  if (!confirm('Really? This cannot be undone.')) return;
+  if (!confirm('ALLES WISSEN? Spelers, kalender, uitslagen, eindfase — voor iedereen weg.')) return;
+  if (!confirm('Echt zeker? Dit kan niet ongedaan gemaakt worden.')) return;
   await set(tournamentRef, { players: {}, schedule: null, playoffs: null, meta: { adminPasswordHash, createdAt: Date.now() } });
-  showToast('▶ ALL DATA CLEARED');
+  showToast('▶ ALLE DATA GEWIST');
 });
 
 // ---- Schedule view ----
 function renderSchedule() {
   const c = document.getElementById('scheduleContainer');
   if (!state.schedule || !state.schedule.rounds) {
-    c.innerHTML = '<div class="empty-state">NO SCHEDULE YET<br>WAIT FOR THE SCOREKEEPER</div>';
+    c.innerHTML = '<div class="empty-state">NOG GEEN KALENDER<br>WACHT TOT DE SCOREKEEPER ZE MAAKT</div>';
     return;
   }
   c.innerHTML = state.schedule.rounds.map((matches, i) => `
     <div class="round-block">
-      <div class="round-header">ROUND ${i + 1}</div>
+      <div class="round-header">RONDE ${i + 1}</div>
       ${matches.map((m, j) => renderMatchCard(m, i, j)).join('')}
     </div>`).join('');
   c.querySelectorAll('[data-match]').forEach(card => {
     card.addEventListener('click', () => {
-      if (!isAdmin) return showToast('VIEWER MODE — ONLY SCOREKEEPER CAN EDIT');
+      if (!isAdmin) return showToast('KIJKER MODUS — ENKEL SCOREKEEPER KAN BEWERKEN');
       const [ri, mi] = card.dataset.match.split('-').map(Number);
       openScoreModal({ type: 'rr', roundIdx: ri, matchIdx: mi });
     });
@@ -801,7 +838,7 @@ function openScoreModal(ctx) {
   document.getElementById('modalNameB').textContent = pb.name;
   document.getElementById('modalScoreA').value = m.scoreA ?? 0;
   document.getElementById('modalScoreB').value = m.scoreB ?? 0;
-  document.getElementById('scoreModalTitle').textContent = ctx.type === 'playoff' ? `★ ${ctx.key.toUpperCase()} ★` : 'ENTER THE SCORE';
+  document.getElementById('scoreModalTitle').textContent = ctx.type === 'playoff' ? `★ ${ctx.key.toUpperCase()} ★` : 'VOER DE SCORE IN';
   document.getElementById('scoreModal').classList.add('active');
   document.getElementById('modalScoreA').focus();
 }
@@ -813,8 +850,8 @@ document.getElementById('saveScoreBtn').addEventListener('click', async () => {
   if (!currentMatchContext || !isAdmin) return;
   const a = parseInt(document.getElementById('modalScoreA').value, 10);
   const b = parseInt(document.getElementById('modalScoreB').value, 10);
-  if (isNaN(a) || isNaN(b) || a < 0 || b < 0) return showToast('VALID SCORES REQUIRED');
-  if (a === b) return showToast('NO DRAWS IN PING PONG');
+  if (isNaN(a) || isNaN(b) || a < 0 || b < 0) return showToast('GELDIGE SCORES VEREIST');
+  if (a === b) return showToast('GEEN GELIJKSPEL IN PINGPONG');
   const ctx = currentMatchContext;
   if (ctx.type === 'rr') {
     await update(ref(db, `tournament/schedule/rounds/${ctx.roundIdx}/${ctx.matchIdx}`), { scoreA: a, scoreB: b, played: true });
@@ -825,7 +862,7 @@ document.getElementById('saveScoreBtn').addEventListener('click', async () => {
   }
   document.getElementById('scoreModal').classList.remove('active');
   currentMatchContext = null;
-  showToast('▶ SCORE SAVED & SYNCED');
+  showToast('▶ SCORE OPGESLAGEN & GESYNCED');
 });
 
 document.getElementById('clearScoreBtn').addEventListener('click', async () => {
@@ -842,7 +879,7 @@ document.getElementById('clearScoreBtn').addEventListener('click', async () => {
   }
   document.getElementById('scoreModal').classList.remove('active');
   currentMatchContext = null;
-  showToast('▶ RESULT CLEARED');
+  showToast('▶ UITSLAG GEWIST');
 });
 
 // ---- Standings ----
@@ -881,15 +918,15 @@ function computeStandings() {
 function renderStandings() {
   const c = document.getElementById('standingsContainer');
   const players = Object.values(state.players);
-  if (players.length === 0) { c.innerHTML = '<div class="empty-state">NO PLAYERS YET</div>'; return; }
+  if (players.length === 0) { c.innerHTML = '<div class="empty-state">NOG GEEN SPELERS</div>'; return; }
   const rows = computeStandings();
   const totalMatches = state.schedule?.rounds ? state.schedule.rounds.reduce((a,r) => a+r.length, 0) : 0;
   const played = state.schedule?.rounds ? state.schedule.rounds.reduce((a,r) => a + r.filter(m => m.played).length, 0) : 0;
   c.innerHTML = `
-    <div style="font-family:var(--font-arcade); font-size:0.6rem; color:var(--coin-gold); margin-bottom:1rem;">${played}/${totalMatches} MATCHES PLAYED</div>
+    <div style="font-family:var(--font-arcade); font-size:0.6rem; color:var(--coin-gold); margin-bottom:1rem;">${played}/${totalMatches} WEDSTRIJDEN GESPEELD</div>
     <div style="overflow-x:auto;">
     <table>
-      <thead><tr><th>#</th><th>PLAYER</th><th class="center">PL</th><th class="center">W</th><th class="center">L</th><th class="center">PF</th><th class="center">PA</th><th class="center">±</th><th class="center">PTS</th></tr></thead>
+      <thead><tr><th>#</th><th>SPELER</th><th class="center">GS</th><th class="center">W</th><th class="center">V</th><th class="center">PV</th><th class="center">PT</th><th class="center">±</th><th class="center">PTN</th></tr></thead>
       <tbody>
         ${rows.map((r, i) => `
           <tr class="rank-${i+1} ${i<4 && played>0 ? 'playoff-qualifier' : ''}">
@@ -907,12 +944,12 @@ function renderStandings() {
     </table>
     </div>
     ${totalMatches>0 && played===totalMatches && !state.playoffs && isAdmin
-      ? `<div class="mt-4 text-center"><button class="btn" id="startPlayoffsBtn">▶ START PLAYOFFS</button></div>` : ''}
+      ? `<div class="mt-4 text-center"><button class="btn" id="startPlayoffsBtn">▶ START EINDFASE</button></div>` : ''}
   `;
   const sp = document.getElementById('startPlayoffsBtn');
   if (sp) sp.addEventListener('click', async () => {
     const top4 = computeStandings().slice(0, 4);
-    if (top4.length < 4) return showToast('NEED AT LEAST 4 PLAYERS');
+    if (top4.length < 4) return showToast('MINIMUM 4 SPELERS NODIG');
     const playoffs = {
       sf1: { id: uid(), a: top4[0].id, b: top4[3].id, scoreA: null, scoreB: null, played: false, winner: null, loser: null },
       sf2: { id: uid(), a: top4[1].id, b: top4[2].id, scoreA: null, scoreB: null, played: false, winner: null, loser: null },
@@ -920,7 +957,7 @@ function renderStandings() {
       third: { id: uid(), a: null, b: null, scoreA: null, scoreB: null, played: false, winner: null }
     };
     await update(tournamentRef, { playoffs });
-    showToast('▶ PLAYOFFS ARE LIVE');
+    showToast('▶ EINDFASE IS GESTART');
     document.querySelector('nav button[data-view="playoffs"]').click();
   });
 }
@@ -943,7 +980,7 @@ function renderPlayoffs() {
   if (!p) { c.innerHTML = '<div class="empty-state">PLAYOFFS OPEN ONCE THE ROUND ROBIN IS COMPLETE</div>'; return; }
   const pBox = (match, key) => {
     if (!match || !match.a || !match.b) {
-      return `<div class="match-card" style="opacity:0.5;"><div class="match-side"><div class="name">TBD</div></div><div class="match-side"><div class="score">—</div><div class="vs">VS</div><div class="score">—</div></div><div class="match-side right"><div class="name">TBD</div></div></div>`;
+      return `<div class="match-card" style="opacity:0.5;"><div class="match-side"><div class="name">NTB</div></div><div class="match-side"><div class="score">—</div><div class="vs">VS</div><div class="score">—</div></div><div class="match-side right"><div class="name">NTB</div></div></div>`;
     }
     const pa = byId(match.a), pb = byId(match.b);
     const played = match.played;
@@ -961,10 +998,10 @@ function renderPlayoffs() {
 
   c.innerHTML = `
     <div class="bracket">
-      <div class="bracket-round"><h3>SEMIFINALS</h3>${pBox(p.sf1, 'sf1')}${pBox(p.sf2, 'sf2')}</div>
-      <div class="bracket-round"><h3>★ THE FINALE ★</h3>${pBox(p.final, 'final')}<h3 style="color:var(--coin-gold); margin-top:1rem;">3RD PLACE</h3>${pBox(p.third, 'third')}</div>
+      <div class="bracket-round"><h3>HALVE FINALES</h3>${pBox(p.sf1, 'sf1')}${pBox(p.sf2, 'sf2')}</div>
+      <div class="bracket-round"><h3>★ DE FINALE ★</h3>${pBox(p.final, 'final')}<h3 style="color:var(--coin-gold); margin-top:1rem;">DERDE PLAATS</h3>${pBox(p.third, 'third')}</div>
       <div class="bracket-round">
-        <h3>THE THRONE</h3>
+        <h3>DE TROON</h3>
         ${p.final.played && p.final.winner ? `
           <div class="throne" style="padding:1rem;">
             <svg class="crown-svg" viewBox="0 0 64 64">
@@ -980,13 +1017,13 @@ function renderPlayoffs() {
             <div class="king-label">KING PONG</div>
             <div class="king-name">${escapeHtml(byId(p.final.winner).name)}</div>
           </div>
-        ` : '<div class="empty-state" style="padding:2rem 0;">AWAITING THE<br>FINAL BATTLE</div>'}
+        ` : '<div class="empty-state" style="padding:2rem 0;">DE FINALE<br>MOET NOG GESPEELD WORDEN</div>'}
       </div>
     </div>`;
 
   c.querySelectorAll('[data-playoff]').forEach(card => {
     card.addEventListener('click', () => {
-      if (!isAdmin) return showToast('VIEWER MODE — ONLY SCOREKEEPER CAN EDIT');
+      if (!isAdmin) return showToast('KIJKER MODUS — ENKEL SCOREKEEPER KAN BEWERKEN');
       openScoreModal({ type: 'playoff', key: card.dataset.playoff });
     });
   });
@@ -1002,10 +1039,10 @@ function updateCurrentKing() {
     const played = state.schedule.rounds.some(r => r.some(m => m.played));
     if (played) {
       const leader = computeStandings()[0];
-      if (leader && leader.tourneyPts > 0) { el.textContent = leader.name.toUpperCase() + ' (LEADER)'; return; }
+      if (leader && leader.tourneyPts > 0) { el.textContent = leader.name.toUpperCase() + ' (LEIDER)'; return; }
     }
   }
-  el.textContent = '— TBA —';
+  el.textContent = '';
 }
 
 function updateCountdowns() {
@@ -1015,12 +1052,12 @@ function updateCountdowns() {
   const banner = document.getElementById('countdownBanner');
   if (now < start) {
     const days = Math.ceil((start - now) / 86400000);
-    banner.textContent = `▶ TOURNAMENT STARTS IN ${days} DAY${days===1?'':'S'} ◄`;
+    banner.textContent = `▶ TOERNOOI START OVER ${days} DAG${days===1?'':'EN'} ◄`;
   } else if (now < finale) {
     const days = Math.ceil((finale - now) / 86400000);
-    banner.textContent = `▶ ${days} DAY${days===1?'':'S'} UNTIL THE FINALE ◄`;
+    banner.textContent = `▶ NOG ${days} DAG${days===1?'':'EN'} TOT DE FINALE ◄`;
   } else {
-    banner.textContent = '▶ THE TOURNAMENT HAS CONCLUDED ◄';
+    banner.textContent = '▶ HET TOERNOOI IS AFGELOPEN ◄';
   }
   const grid = document.getElementById('finalCountdown');
   if (grid) {
@@ -1030,8 +1067,8 @@ function updateCountdowns() {
     const m = Math.floor((diff%3600000)/60000);
     const s = Math.floor((diff%60000)/1000);
     grid.innerHTML = `
-      <div class="countdown-box"><span class="num">${d}</span><span class="lbl">DAYS</span></div>
-      <div class="countdown-box"><span class="num">${String(h).padStart(2,'0')}</span><span class="lbl">HOURS</span></div>
+      <div class="countdown-box"><span class="num">${d}</span><span class="lbl">DAGEN</span></div>
+      <div class="countdown-box"><span class="num">${String(h).padStart(2,'0')}</span><span class="lbl">UREN</span></div>
       <div class="countdown-box"><span class="num">${String(m).padStart(2,'0')}</span><span class="lbl">MIN</span></div>
       <div class="countdown-box"><span class="num">${String(s).padStart(2,'0')}</span><span class="lbl">SEC</span></div>`;
   }
